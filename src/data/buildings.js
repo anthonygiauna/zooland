@@ -10,6 +10,9 @@ const B={
   lagon:{n:'Enclos Lagon',s:3,z:12,cat:'enc',cost:450,ub:350,max:[0,1,1,1,1],h:40,t:8,d:'Une eau claire bordée de sable.'},
   banquise:{n:'Enclos Banquise',s:3,z:12,cat:'enc',cost:900,ub:450,max:[0,0,1,1,1],h:90,t:10,d:'Glace, neige et bains frais.'},
   jungle:{n:'Enclos Jungle',s:3,z:12,cat:'enc',cost:1200,ub:550,max:[0,0,1,1,1],h:110,t:10,d:'Palmiers et bambous géants.'},
+  ferme:{n:'Enclos Ferme',s:3,z:12,cat:'enc',cost:300,ub:280,max:[0,1,1,1,1],h:15,t:8,d:'Bottes de foin, grange rouge et bain de boue.'},
+  ocean:{n:'Enclos Océan',s:3,z:12,cat:'enc',cost:2600,ub:750,max:[0,0,0,1,1],h:200,t:12,d:'Un grand bassin bleu et ses coraux.'},
+  volcan:{n:'Enclos Volcan',s:3,z:12,cat:'enc',cost:4500,ub:950,max:[0,0,0,0,1],h:350,t:14,d:'Roche noire, vapeur et source chaude.'},
   jardin:{n:'Ferme à baies et cuisine',s:2,z:14,cat:'bat',cost:80,up:[120,350,900,2200],max:[1,2,3,3,3],h:0,t:5,d:'Produit de la nourriture et prépare des friandises.'},
   clinique:{n:'Clinique vétérinaire',s:2,z:60,cat:'bat',cost:80,up:[300,900,2500,5000],max:[1,1,1,1,1],h:0,t:6,d:'On y soigne les animaux secourus.'},
   garage:{n:"Garage d'expédition",s:2,z:56,cat:'bat',cost:100,up:[250,800,2200,4800],max:[1,1,1,1,1],h:0,t:6,d:"Compose ton équipe et choisis l'équipement."},
@@ -28,10 +31,20 @@ const B={
   citrouille:{n:"Citrouilles d'automne",s:1,z:20,cat:'dec',cost:240,joy:4,craft:2},
   bonhomme:{n:'Bonhomme de neige',s:1,z:44,cat:'dec',cost:260,joy:4,craft:2},
   fontaine:{n:'Fontaine',s:1,z:34,cat:'dec',cost:450,joy:6,craft:3},
-  statue:{n:'Statue dorée',s:1,z:50,cat:'dec',cost:1500,joy:10,craft:4}
+  statue:{n:'Statue dorée',s:1,z:50,cat:'dec',cost:1500,joy:10,craft:4},
+  /* sea : décor de saison, gagné pendant l'événement ; craft 9 = jamais proposé à l'Atelier */
+  sapinoel:{n:'Sapin de Noël',s:1,z:60,cat:'dec',cost:0,joy:5,craft:9,sea:'noel'},
+  cadeaux:{n:'Montagne de cadeaux',s:1,z:24,cat:'dec',cost:0,joy:6,craft:9,sea:'noel'},
+  nid:{n:"Nid d'œufs",s:1,z:16,cat:'dec',cost:0,joy:5,craft:9,sea:'paques'},
+  choco:{n:'Lapin en chocolat',s:1,z:40,cat:'dec',cost:0,joy:6,craft:9,sea:'paques'},
+  sable:{n:'Château de sable',s:1,z:34,cat:'dec',cost:0,joy:5,craft:9,sea:'plage'},
+  glaces:{n:'Stand de glaces',s:1,z:44,cat:'dec',cost:0,joy:6,craft:9,sea:'plage'},
+  lanterne:{n:'Citrouille magique',s:1,z:30,cat:'dec',cost:0,joy:5,craft:9,sea:'halloween'},
+  manoir:{n:'Petit manoir',s:1,z:60,cat:'dec',cost:0,joy:6,craft:9,sea:'halloween'},
+  trophee:{n:'Trophée du biome',s:1,z:44,cat:'dec',cost:0,joy:7,craft:9,sea:'album'}
 };
 const TYPES=Object.keys(B);
-const ENC=['foret','savane','marais','lagon','banquise','jungle'];
+const ENC=['foret','ferme','savane','marais','lagon','banquise','jungle','ocean','volcan'];
 /* Skins d'enclos : j = points de bonheur */
 const SKINS=[{n:'Bois',j:0},{n:'Cascade',j:8,g:500,l:2},{n:'Sanctuaire doré',j:15,g:3000,l:4}];
 /* Thèmes saisonniers de toute l'île */

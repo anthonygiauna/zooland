@@ -1,7 +1,7 @@
 /* =====================================================================
    DONNÉES : équilibrage général
    ===================================================================== */
-const N=14;                        // taille de la grille
+const N=16;                        // taille de la grille
 const SLOTS=4;                     // profils familiaux
 const RAR=['Commun','Rare','Épique','Légendaire'];
 const R_GOLD=[40,70,120,200];      // pièces par minute et par animal
@@ -14,7 +14,11 @@ const CLEAN=12*60e3;               // un enclos se salit en 12 minutes
 const BOOST=3*60e3;                // une friandise agit 3 minutes
 const BUILDERS=2;                  // chantiers simultanés
 const JOY_MAX=60;                  // plafond d'attractivité (%)
-const HQ_UP=[{g:600,h:25,t:12},{g:2000,h:90,t:18},{g:6000,h:220,t:25},{g:14000,h:450,t:30}];
+const GROW=8*60e3;                 // un bébé grandit en 8 minutes
+const NEST=4*60e3;                 // bonheur nécessaire avant une naissance
+const DAY=6*60e3;                  // durée d'une journée du jeu
+const SELL=.5;                     // part de l'or rendue quand on démonte un bâtiment
+const HQ_UP=[{g:600,h:30,t:12},{g:2500,h:160,t:18},{g:8500,h:650,t:25},{g:20000,h:1800,t:30}];
 const UP_T=[8,14,20,30], UP_K=[1,2.5,6,14], UP_F=[30,80,200,500];
 const GOLD_CAP=[1000,2000,4000,8000,15000], FOOD_CAP=[300,500,900,1500,2500];
 const SILO_G=[500,1200,2500,5000,9000], SILO_F=[150,350,700,1300,2200];

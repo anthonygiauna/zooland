@@ -10,14 +10,16 @@ const store={
 };
 let S=null, slot=-1;               // partie en cours, -1 = décor de l'accueil
 
-const newB=(id,t,x,y,l,now=Date.now())=>({id,t,x,y,l,up:null,st:0,last:now,fed:0,cl:now,sk:0,f:0,job:null});
+const newB=(id,t,x,y,l,now=Date.now())=>({id,t,x,y,l,up:null,st:0,last:now,fed:0,cl:now,sk:0,f:0,job:null,nb:0});
+const newA=(id,sp,ra,o={})=>({id,sp,ra,n:'',e:0,h:0,star:1,hb:0,cos:'',bo:0,bk:1,ne:0,am:0,pt:0,...o});
 function newState(name,av){
   const now=Date.now();
-  const s={v:1,name,av,gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
+  const s={v:2,name,av,gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
     tr:{baies:1,poisson:1,feuille:1},inv:{},cos:[],sk:[0],own:['ete'],th:'ete',
     hero:{vet:1,ranger:1,bota:1,masc:0},team:['vet'],gear:'kit',vip:null,vipAt:now,
-    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0},last:now};
-  s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<6;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
+    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0},
+    tu:1,ex:now,gd:{n:0,d:''},sea:{},bio:[],gf:[],vd:'',last:now};
+  s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<N-8;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
   return s;
 }
 /* Vérifie et répare une sauvegarde (y compris un fichier importé) */
@@ -34,15 +36,19 @@ function normalize(o){
     if(cells.some(c=>used.has(c))||ids.has(b.id)||!Number.isInteger(b.id)){if(b.t==='hq')return null;continue}
     cells.forEach(c=>used.add(c));ids.add(b.id);
     const l=int(b.l,0,5,1), up=b.up&&Number.isFinite(b.up.end)&&l<5?time(b.up):null, n=newB(b.id,b.t,x,y,l===0&&!up?1:l,now);
-    Object.assign(n,{up,st:num(b.st,0,1e6,0),last:num(b.last,0,now,now),fed:num(b.fed,0,now+FED,0),cl:num(b.cl,0,now,now),sk:isEnc(b.t)?int(b.sk,0,2,0):0,f:b.f?1:0});
+    Object.assign(n,{up,st:num(b.st,0,1e6,0),last:num(b.last,0,now,now),fed:num(b.fed,0,now+FED,0),cl:num(b.cl,0,now,now),sk:isEnc(b.t)?int(b.sk,0,2,0):0,f:b.f?1:0,nb:isEnc(b.t)?num(b.nb,0,NEST,0):0});
     if(b.job&&Number.isFinite(b.job.end)&&validJob(b.t,b.job.k))n.job={k:b.job.k,...time(b.job)};
     s.b.push(n);
   }
   if(!hq)return null;
+  if(!(o.v>=2)){ // l'île a grandi : on prolonge l'allée jusqu'au ponton
+    let id=Math.max(20,Number.isInteger(o.nid)?o.nid:0,...ids);
+    for(const x of[14,15])if(!used.has(x*N+6)){used.add(x*N+6);ids.add(++id);s.b.push(newB(id,'chemin',x,6,1,now))}
+  }
   for(const a of o.a){
     if(!a||!has(AN,a.sp)||!Number.isInteger(a.id)||ids.has(a.id))continue;ids.add(a.id);
     const e=s.b.find(b=>b.id===a.e&&b.t===AN[a.sp].b);
-    s.a.push({id:a.id,sp:a.sp,ra:int(a.ra,0,AN[a.sp].races.length-1,0),n:String(a.n||'').slice(0,14),e:e?e.id:0,h:a.h||e?1:0,star:int(a.star,1,3,1),hb:num(a.hb,0,100,0),cos:has(COS,a.cos)?a.cos:'',bo:num(a.bo,0,now+BOOST*2,0),bk:num(a.bk,1,2,1)});
+    s.a.push({id:a.id,sp:a.sp,ra:int(a.ra,0,AN[a.sp].races.length-1,0),n:String(a.n||'').slice(0,14),e:e?e.id:0,h:a.h||e?1:0,star:int(a.star,1,3,1),hb:num(a.hb,0,100,0),cos:has(COS,a.cos)?a.cos:'',bo:num(a.bo,0,now+BOOST*2,0),bk:num(a.bk,1,2,1),ne:e?num(a.ne,0,now,0):0,am:int(a.am,0,100,0),pt:num(a.pt,0,now,0)});
   }
   for(const m of arr(o.m))if(m&&has(AN,m.sp)&&Number.isInteger(m.id)&&!ids.has(m.id)&&Number.isFinite(m.end)){ids.add(m.id);s.m.push({id:m.id,sp:m.sp,...time(m),hb:num(m.hb,0,100,0),gear:has(GEAR,m.gear)?m.gear:'kit',pw:num(m.pw,0,15,1),rr:num(m.rr,0,1,.3)})}
   s.nid=Math.max(20,...ids)+1;
@@ -51,23 +57,27 @@ function normalize(o){
   for(const k in s.st)s.st[k]=num(o.st?.[k],0,1e6,0);
   for(const k of SPS)if(Array.isArray(o.al?.[k])){const r=AN[k].races.map((_,i)=>int(o.al[k][i],0,1e5,0));if(r.some(Boolean))s.al[k]=r}
   for(const k in TREATS)s.tr[k]=int(o.tr?.[k],0,999,0);
-  for(const k of TYPES)if(B[k].craft&&o.inv?.[k]>0)s.inv[k]=int(o.inv[k],0,99,0);
+  for(const k of TYPES)if(B[k].craft&&Number.isFinite(o.inv?.[k])&&o.inv[k]>0)s.inv[k]=int(o.inv[k],0,99,0);
   s.cos=Object.keys(COS).filter(k=>arr(o.cos).includes(k));s.sk=[0,1,2].filter(i=>!i||arr(o.sk).includes(i));s.own=Object.keys(THEMES).filter(k=>k==='ete'||arr(o.own).includes(k));if(s.own.includes(o.th))s.th=o.th;
   for(const k of['vet','ranger','bota'])s.hero[k]=int(o.hero?.[k],1,5,1);s.hero.masc=int(o.hero?.masc,0,5,0);
   const hl=hqL(s);s.team=Object.keys(HERO).filter(k=>arr(o.team).includes(k)).slice(0,Math.min(3,hl));if(!s.team.length)s.team=['vet'];if(has(GEAR,o.gear))s.gear=o.gear;
   const v=o.vip;if(v&&has(VIPS,v.k)&&Number.isFinite(v.m)&&(v.k!=='bio'||has(BIO,v.a)))s.vip={k:v.k,a:v.k==='bio'?v.a:v.k==='rar'?int(v.a,1,3,1):0,m:int(v.m,1,100,1),g:num(v.g,0,1e5,100),h:num(v.h,0,500,3)};
+  s.tu=o.tu===1&&s.st.rescued<2?1:0;s.ex=num(o.ex,0,now,now);s.gd={n:int(o.gd?.n,0,1e5,0),d:String(o.gd?.d||'').slice(0,10)};
+  for(const k in FETES)if(Number.isFinite(o.sea?.[k]))s.sea[k]=int(o.sea[k],0,999,0);
+  s.bio=ENC.filter(k=>arr(o.bio).includes(k));s.gf=arr(o.gf).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(-60);s.vd=String(o.vd||'').slice(0,20);
   s.vipAt=Math.min(num(o.vipAt,0,1e15,now),now+12e4);s.last=num(o.last,0,now,now);
   return s;
 }
-function readSlot(i){try{return normalize(JSON.parse(store.get('slot'+i)))}catch(e){return null}}
+/* Si la partie est abîmée, la copie de secours prend le relais */
+function readSlot(i){const raw=store.get('slot'+i);if(!raw)return null;for(const t of[raw,store.get('bak'+i)])try{const s=normalize(JSON.parse(t));if(s)return s}catch(e){}return null}
 function save(){if(slot<0||!S)return;S.last=Date.now();store.set('slot'+slot,JSON.stringify(S))}
 
 /* ---------- Fabrications ---------- */
 const jobInfo=k=>{ // clé « type:objet » → nom, coût, niveau requis, durée
   const[a,b]=String(k).split(':');
   if(a==='tr'&&Object.hasOwn(TREATS,b))return{n:TREATS[b].n,f:TREATS[b].f,g:0,l:1,t:10};
-  if(a==='dec'&&B[b]?.craft)return{n:B[b].n,g:B[b].cost,l:B[b].craft,t:6+B[b].craft*3};
-  if(a==='cos'&&Object.hasOwn(COS,b))return{n:COS[b].n,g:COS[b].g,l:COS[b].l,t:8+COS[b].l*3};
+  if(a==='dec'&&B[b]?.craft&&!B[b].sea)return{n:B[b].n,g:B[b].cost,l:B[b].craft,t:6+B[b].craft*3};
+  if(a==='cos'&&Object.hasOwn(COS,b)&&!COS[b].sea)return{n:COS[b].n,g:COS[b].g,l:COS[b].l,t:8+COS[b].l*3};
   if(a==='sk'&&(b==='1'||b==='2'))return{n:'Skin '+SKINS[b].n,g:SKINS[b].g,l:SKINS[b].l,t:20};
   if(a==='th'&&THEMES[b]?.g)return{n:'Thème '+THEMES[b].n,g:THEMES[b].g,l:THEMES[b].l,t:15};
   return null;
@@ -90,7 +100,20 @@ const beds=()=>lvlOf('clinique')?lvlOf('clinique')+1:0;
 const patients=()=>S.a.filter(a=>!a.e);
 const works=()=>S.b.filter(b=>b.up).length;
 const raceOf=a=>AN[a.sp].races[a.ra]||AN[a.sp].races[0];
-const mealCost=b=>inside(b).reduce((n,a)=>n+R_MEAL[AN[a.sp].r],0);
+const mealCost=b=>inside(b).reduce((n,a)=>n+Math.ceil(R_MEAL[AN[a.sp].r]*(a.ne?.5:1)),0);
+/* Couple prêt à avoir un bébé : deux adultes de la même espèce, dans un enclos heureux avec une place libre */
+function couple(b){const l=inside(b).filter(a=>!a.ne);for(const a of l){const m=l.find(x=>x!==a&&x.sp===a.sp);if(m)return[a,m]}return null}
+const nestWhy=b=>!couple(b)?'':inside(b).length>=slots(b)?'il faut une place libre':mood(b)<70?'il faut 70 de bonheur':'ok';
+/* Or rendu quand on démonte un bâtiment */
+function sellValue(b){if(b.t==='chemin')return 2;if(isDec(b.t))return Math.floor(B[b.t].cost/2);let n=B[b.t].cost;for(let l=1;l<b.l;l++)n+=isEnc(b.t)?B[b.t].ub*UP_K[l-1]:B[b.t].up[l-1];return Math.floor(n*SELL)}
+function sellWhy(b){
+  if(b.t==='hq')return'Le Pavillon est le cœur du parc, il reste là.';
+  if(b.up)return'Attends la fin du chantier.';if(b.job)return'Attends la fin de la fabrication.';
+  if(isEnc(b.t)&&inside(b).length)return"Déplace d'abord ses animaux dans un autre enclos.";
+  if(b.t==='clinique'&&(patients().length||S.m.length))return"Des animaux ont encore besoin de la Clinique.";
+  if(b.t==='garage'&&S.m.length)return"L'équipe est en mission.";
+  return'';
+}
 const propre=(b,now=Date.now())=>clamp(1-(now-b.cl)/CLEAN,0,1);
 /* Duos d'amis et familles (même espèce) réunis dans un enclos */
 function bonds(b){const sp=inside(b).map(a=>a.sp),u=[...new Set(sp)],o=[];u.forEach((k,i)=>{for(const m of u.slice(i+1))if(AN[k].amis.includes(m)||AN[m].amis.includes(k))o.push(`${AN[k].n} et ${AN[m].n}`);if(sp.filter(x=>x===k).length>1)o.push(`Famille ${AN[k].n}`)});return o}
@@ -105,7 +128,7 @@ function rate(b,fed=b.fed>Date.now()){
   if(b.t==='hq')return 10*b.l;
   if(b.t==='accueil')return ACC_RATE[b.l-1]*(1+joy()/100);
   if(b.t==='jardin')return GARD_RATE[b.l-1];
-  if(isEnc(b.t)){const now=Date.now();return inside(b).reduce((n,a)=>n+R_GOLD[AN[a.sp].r]*(1+(raceOf(a).g||0)/100)*(a.bo>now?a.bk:1),0)*(1+.25*(b.l-1))*(1+joy()/100)*(.45+.8*mood(b,fed)/100)}
+  if(isEnc(b.t)){const now=Date.now();return inside(b).reduce((n,a)=>n+R_GOLD[AN[a.sp].r]*(1+(raceOf(a).g||0)/100)*(a.bo>now?a.bk:1)*(a.ne?.5:1)*(1+a.am/500),0)*(1+.25*(b.l-1))*(1+joy()/100)*(.45+.8*mood(b,fed)/100)}
   return 0;
 }
 const capOf=b=>{const i=Math.max(0,b.l-1);return b.t==='hq'?40*b.l:b.t==='jardin'?GARD_CAP[i]:b.t==='accueil'?ACC_CAP[i]:ENC_CAP[i]};
@@ -119,6 +142,7 @@ const buildCost=t=>B[t].craft?0:B[t].cost*(isEnc(t)&&S.b.some(b=>b.t===t)?2.5:1)
 /* Renvoie une raison de refus, ou '' si constructible */
 function buildLock(t){
   const d=B[t],have=S.b.filter(b=>b.t===t).length;
+  if(d.sea)return S.inv[t]>0?'':'À gagner pendant les fêtes';
   if(d.craft)return S.inv[t]>0?'':lvlOf('atelier')?"À fabriquer à l'Atelier":"Construis l'Atelier";
   if(isDec(t))return'';
   if(!d.max[HQ()-1])return`Pavillon niv. ${d.max.findIndex(n=>n>0)+1}`;
@@ -152,7 +176,7 @@ function newVip(){
 }
 /* ---------- Famille : cumul de tous les profils ---------- */
 function familyTotals(){
-  const t={rescued:0,vip:0},r=new Set();
-  for(let i=0;i<SLOTS;i++){const s=i===slot?S:readSlot(i);if(!s)continue;t.rescued+=s.st.rescued;t.vip+=s.st.vip;for(const k in s.al)s.al[k].forEach((n,j)=>n&&r.add(k+j))}
+  const t={rescued:0,vip:0,births:0},r=new Set();
+  for(let i=0;i<SLOTS;i++){const s=i===slot?S:readSlot(i);if(!s)continue;t.rescued+=s.st.rescued;t.vip+=s.st.vip;t.births+=s.st.births;for(const k in s.al)s.al[k].forEach((n,j)=>n&&r.add(k+j))}
   t.races=r.size;return t;
 }

@@ -9,13 +9,17 @@ function pickBuilding(wx,wy){
 }
 function tap(sx,sy){
   const[wx,wy]=toWorld(sx,sy),near=(x,y,r)=>Math.hypot(wx-x,wy-y)<Math.max(r,24/cam.z);
+  const petAt=()=>{let a=null,d=26;for(const x of S.a){const p=pets.get(x.id);if(!x.e||p?.sx==null)continue;const k=Math.hypot(wx-p.sx,(wy-(p.sy-24*p.z))*.8);if(k<d){d=k;a=x}}return a};
+  if(photo){placeSticker(sx,sy);return}
+  if(visit){const a=petAt();if(a){const p=pets.get(a.id);p.joy=1.500;p.act='';p.w=1;sfx.cry(a.sp,a.ne?1.500:1);floatText(p.sx,p.sy-60,a.n)}return}
   if(pl){const s=B[pl.t].s,[x,y]=toCell(wx,wy);if(!pl.paint){pl.x=clamp(Math.round(x-s/2),0,N-s);pl.y=clamp(Math.round(y-s/2),0,N-s);checkPlace();refresh()}return}
+  if(tapStar(sx,sy)||tapToken(near))return;
   if(balloon&&near(balloon.x,balloon.y+20,55)){const{x,y}=balloon;balloon=null;if(ev?.k==='ballon')ev.end=0;const k=pick(['gold','food','hearts']),n=gain(k,k==='hearts'?6:k==='gold'?goldCap()*.12:foodCap()*.25);puff(x,y);floatText(x,y,'+'+n);fly(k==='gold'?'coin':k==='food'?'food':'heart',x,y,k==='gold'?'p-gold':k==='food'?'p-food':'p-heart',8);sfx.fanfare();refresh();return}
   for(const v of vis){const[x,y]=P(v.x,v.y);if((v.vip&&near(x,y-34,34))||(v.on&&near(x,y-46*v.s,16))){
     const n=gain('gold',v.vip?Math.max(80,goldCap()*.1):rnd(6,14)*HQ());S.st.tips++;if(v.vip){v.age=v.ttl-.4;if(ev?.k==='vip')ev.end=0;sfx.fanfare();toast(`Le visiteur VIP laisse un gros pourboire : +${fmt(n)} pièces !`,1)}else{v.on=0;v.tip=rnd(25,60);sfx.coin()}
     floatText(x,y-50,'+'+n,'#ffe27a');fly('coin',x,y-40,'p-gold',v.vip?9:2);refresh();return}}
   const onBubble=S.b.some(b=>bubbleOf(b)&&!b.up&&near(...bubblePos(b),32));
-  if(!onBubble){let a=null,d=24;for(const x of S.a){const p=pets.get(x.id);if(!x.e||p?.sx==null)continue;const k=Math.hypot(wx-p.sx,(wy-(p.sy-24*p.z))*.8);if(k<d){d=k;a=x}}if(a){sfx.click();ACT.animal(a.id);return}}
+  if(!onBubble){const a=petAt();if(a){sfx.click();ACT.animal(a.id);return}}
   const hit=S.b.find(b=>bubbleOf(b)&&!b.up&&near(...bubblePos(b),32))||pickBuilding(wx,wy);
   if(hit){const k=bubbleOf(hit),onB=near(...bubblePos(hit),32);
     if(k&&!hit.up){if(k==='care'&&onB){openCare(patients()[0].id);return}if(k==='bowl'&&onB){feed(hit);return}if(k==='broom'&&onB){clean(hit);return}if(k==='chest'&&onB){ACT.vip();return}if((k==='coin'||k==='food')&&onB){collect(hit);return}}
@@ -23,7 +27,7 @@ function tap(sx,sy){
   if(sel||buildOpen){sel=null;buildOpen=false;refresh()}
 }
 world.addEventListener('pointerdown',e=>{
-  if(slot<0)return;glide=null;try{world.setPointerCapture(e.pointerId)}catch(_){}
+  if(slot<0&&!visit)return;glide=null;try{world.setPointerCapture(e.pointerId)}catch(_){}
   ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null;return}
   if(ptr.size>2)return;
   drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,ghost:false};
@@ -40,11 +44,13 @@ world.addEventListener('pointermove',e=>{
 function up(e){if(!ptr.delete(e.pointerId))return;if(drag&&!drag.moved&&!drag.paint&&!drag.ghost&&e.type==='pointerup')tap(e.clientX,e.clientY);drag=null;pinch=0}
 world.addEventListener('pointerup',up);world.addEventListener('pointercancel',up);
 function zoomAt(x,y,k){const[a,b]=toWorld(x,y);cam.z=clamp(cam.z*k,zMin(),2.200);const[c,d]=toWorld(x,y);cam.x+=a-c;cam.y+=b-d;clampCam()}
-world.addEventListener('wheel',e=>{e.preventDefault();if(slot>=0)zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0012))},{passive:false});
+world.addEventListener('wheel',e=>{e.preventDefault();if(slot>=0||visit)zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0012))},{passive:false});
 world.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keyup',e=>{if(e.key===' '&&jeep)jeep.hold=false});
 addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-act]')){e.preventDefault();ACT[e.target.dataset.act](e.target.dataset.a);return}
-  if(e.key==='Escape'){if(modalKind)closeModal();else if(pl)ACT['place-end']();else if(sel||buildOpen){sel=null;buildOpen=false;refresh()}return}
+  if(e.key==='Escape'){if(modalKind)closeModal();else if(photo)ACT['photo-end']();else if(pl)ACT['place-end']();else if(sel||buildOpen){sel=null;buildOpen=false;refresh()}return}
+  if(modalKind==='jeep'&&e.key===' '&&jeep?.mode==='helico'){e.preventDefault();jeep.hold=true;return}
   if(modalKind==='jeep'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();if(!e.repeat)lane(e.key==='ArrowUp'?-1:1);return}
   if(modalKind&&e.key==='Tab'){const f=[...document.querySelectorAll('.sheet button,.sheet input,.sheet textarea,.sheet [tabindex="0"]')].filter(x=>x.getClientRects().length),i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i===0:i===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}return}
   if(modalKind||slot<0||/INPUT|TEXTAREA/.test(e.target.tagName))return;

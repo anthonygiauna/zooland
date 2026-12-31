@@ -1,5 +1,5 @@
 /* =====================================================================
-   DONNÉES : 6 biomes, 24 espèces, 57 races
+   DONNÉES : 9 biomes, 36 espèces, 81 races
    ===================================================================== */
 const ZONES={
   foret:{n:'Forêt brûlée',risk:1,sky:['#ffcf9a','#ffe9c4'],far:'#a88468',ground:'#8d7a4e',road:'#c9a878',tree:'sapin'},
@@ -7,10 +7,15 @@ const ZONES={
   marais:{n:'Marais asséché',risk:1,sky:['#b9e3c4','#eef7d8'],far:'#6f9c78',ground:'#8fa353',road:'#cdb787',tree:'rond'},
   lagon:{n:'Récif pollué',risk:2,sky:['#7fd8ea','#d2f5f2'],far:'#4d9fb5',ground:'#e7cf97',road:'#f7e8c0',tree:'palmier'},
   banquise:{n:'Glaciers fondants',risk:3,sky:['#a3cff2','#e6f5ff'],far:'#8ab4d8',ground:'#e3f2fa',road:'#b9dcee',tree:'sapin'},
-  jungle:{n:'Jungle déboisée',risk:3,sky:['#9edc9c','#e4f7c4'],far:'#4d9150',ground:'#6fae48',road:'#c39a64',tree:'palmier'}
+  jungle:{n:'Jungle déboisée',risk:3,sky:['#9edc9c','#e4f7c4'],far:'#4d9150',ground:'#6fae48',road:'#c39a64',tree:'palmier'},
+  ferme:{n:'Ferme inondée',risk:1,sky:['#a8dcf5','#f3f8d8'],far:'#9cc46a',ground:'#a8cf5e',road:'#d9b884',tree:'rond'},
+  ocean:{n:'Océan encombré',risk:3,sky:['#6fbfe8','#d5f0fa'],far:'#3f86b8',ground:'#d8cfa8',road:'#efe2b8',tree:'palmier'},
+  volcan:{n:'Volcan grondant',risk:3,sky:['#f0a07a','#ffe0b8'],far:'#7a5a58',ground:'#6a5a58',road:'#9c8478',tree:'acacia'}
 };
 const RISK=['','Calme','Délicate','Périlleuse'];
-const BIO={foret:'Forêt',savane:'Savane',marais:'Marais',lagon:'Lagon',banquise:'Banquise',jungle:'Jungle'};
+const BIO={foret:'Forêt',savane:'Savane',marais:'Marais',lagon:'Lagon',banquise:'Banquise',jungle:'Jungle',ferme:'Ferme',ocean:'Océan',volcan:'Volcan'};
+/* Animaux actifs la nuit : ils dorment le jour */
+const NOCT=['renard','hippo','ornitho','axolotl','panthere','pieuvre','salamandre'];
 
 /* Régimes : la friandise préférée découle du régime */
 const DIET={herbi:{n:'Herbivore',t:'feuille'},carni:{n:'Carnivore',t:'poisson'},omni:{n:'Omnivore',t:'baies'}};
@@ -71,7 +76,31 @@ const AN={
   panda:{n:'Panda géant',b:'jungle',r:2,hq:4,diet:'herbi',like:'bambou',amis:['roux'],cry:['triangle',340,460,.3,2],why:"Il n'y a plus de bambou dans sa vallée.",fact:"Un panda peut passer plus de dix heures par jour à manger.",
     races:[{n:'Panda géant'},{n:'Panda brun de Qinling',g:15,a:{c:'#f9ecd8',d:'#8a5b3c',b:'#f9ecd8',earc:'#8a5b3c',in:'#8a5b3c',mask:'#8a5b3c',arm:'#8a5b3c',feet:'#8a5b3c'}},{n:'Panda doré',j:14,a:{c:'#fff3c4',d:'#dc9a1c',b:'#fff3c4',earc:'#dc9a1c',in:'#dc9a1c',mask:'#dc9a1c',arm:'#dc9a1c',feet:'#dc9a1c'}}]},
   tigre:{n:'Tigre',b:'jungle',r:3,hq:5,diet:'carni',like:'gamelle',amis:['singe'],cry:['sawtooth',190,95,.7,1],why:"Il s'est réfugié sur un îlot après une grande crue.",fact:"Les tigres adorent l'eau et nagent très bien.",
-    races:[{n:'Tigre du Bengale'},{n:'Tigre de Sibérie',g:15,a:{c:'#f5b46c',s:1.18}},{n:'Tigre blanc',j:14,a:{c:'#fbfaf6',d:'#4b4f5a',stripes:'#4b4f5a',tip:'#4b4f5a',b:'#ffffff',mz:'#ffffff'}}]}
+    races:[{n:'Tigre du Bengale'},{n:'Tigre de Sibérie',g:15,a:{c:'#f5b46c',s:1.18}},{n:'Tigre blanc',j:14,a:{c:'#fbfaf6',d:'#4b4f5a',stripes:'#4b4f5a',tip:'#4b4f5a',b:'#ffffff',mz:'#ffffff'}}]},
+  poule:{n:'Poule',b:'ferme',r:0,hq:2,diet:'omni',like:'baies',amis:['cochon'],cry:['square',620,480,.09,4],why:"Son poulailler flotte au milieu de la cour.",fact:"Une poule peut reconnaître une centaine de visages.",
+    races:[{n:'Poule blanche'},{n:'Poule rousse',g:15,a:{c:'#c9713a',d:'#96491f',b:'#e8a56c'}}]},
+  cochon:{n:'Cochon',b:'ferme',r:1,hq:2,diet:'omni',like:'gamelle',amis:['poule','vache'],cry:['sawtooth',300,220,.12,3],why:"L'eau a emporté sa mare de boue préférée.",fact:"Le cochon se roule dans la boue pour se protéger du soleil.",
+    races:[{n:'Cochon rose'},{n:'Cochon tacheté',j:8,a:{patches:'#6b5560'}}]},
+  mouton:{n:'Mouton',b:'ferme',r:2,hq:3,diet:'herbi',like:'feuille',amis:['vache'],cry:['sawtooth',420,360,.4,1],why:"Sa laine gorgée d'eau est bien trop lourde.",fact:"Un mouton se souvient de ses amis pendant des années.",
+    races:[{n:'Mouton blanc'},{n:'Mouton noir',g:20,a:{c:'#4f4a55',d:'#37333c',b:'#625c69'}}]},
+  vache:{n:'Vache',b:'ferme',r:3,hq:4,diet:'herbi',like:'feuille',amis:['mouton'],cry:['sawtooth',170,130,.8,1],why:"Elle attend les secours tout en haut d'une butte.",fact:"Les vaches ont une meilleure amie et aiment rester près d'elle.",
+    races:[{n:'Vache pie noire'},{n:'Vache des Highlands',j:12,a:{c:'#c9743a',d:'#99501f',b:'#e0985e',patches:'',shag:'#b3602a',mz:'#f0c49c'}}]},
+  crabe:{n:'Crabe',b:'ocean',r:0,hq:4,diet:'omni',like:'gamelle',amis:['pieuvre'],cry:['square',900,700,.04,5],why:"Il s'est fait une maison dans un vieux pot de yaourt.",fact:"Le crabe marche de côté car ses genoux plient vers l'extérieur.",
+    races:[{n:'Crabe rouge'},{n:'Crabe bleu',g:15,a:{c:'#4f94dd',d:'#2f6cb0',b:'#a3cdf5'}}]},
+  globe:{n:'Poisson-globe',b:'ocean',r:1,hq:4,diet:'carni',like:'poisson',amis:['crabe'],cry:['sine',500,900,.2,2],why:"Il a eu si peur du bruit des bateaux qu'il a gonflé.",fact:"Le poisson-globe se gonfle d'eau pour paraître plus gros.",
+    races:[{n:'Poisson-globe doré'},{n:'Poisson-globe corail',j:8,a:{c:'#ff9a86',d:'#e06a58',b:'#fff0ea'}}]},
+  pieuvre:{n:'Pieuvre',b:'ocean',r:2,hq:4,diet:'carni',like:'gamelle',amis:['crabe'],cry:['sine',260,520,.25,2],why:"Elle est coincée au fond d'une bouteille.",fact:"La pieuvre a trois cœurs et le sang bleu.",
+    races:[{n:'Pieuvre mauve'},{n:'Pieuvre de corail',g:20,a:{c:'#f2795a',d:'#c9502f',b:'#ffb79e',spots:'#ffd9c4'}}]},
+  baleine:{n:'Baleine bleue',b:'ocean',r:3,hq:5,diet:'carni',like:'poisson',amis:['globe'],cry:['sine',180,420,1.1,2],why:"Ce baleineau a perdu la voix de sa maman dans le bruit.",fact:"La baleine bleue est le plus grand animal ayant jamais vécu.",
+    races:[{n:'Baleine bleue'},{n:'Baleine blanche',j:14,a:{c:'#f2f6fa',d:'#c3d0dc',b:'#ffffff'}}]},
+  fou:{n:'Fou à pieds bleus',b:'volcan',r:0,hq:5,diet:'carni',like:'poisson',amis:['iguane'],cry:['square',520,640,.1,3],why:"La cendre a recouvert son coin de danse.",fact:"Il danse en montrant ses pieds bleus pour séduire.",
+    races:[{n:'Fou à pieds bleus'},{n:'Fou à pieds rouges',j:8,a:{c:'#f5efe4',d:'#cbbda8',feet:'#f0503c',beak:'#9cc4dd'}}]},
+  iguane:{n:'Iguane',b:'volcan',r:1,hq:5,diet:'herbi',like:'feuille',amis:['fou'],cry:['triangle',240,180,.18,2],why:"Il cherche une pierre tiède qui ne brûle pas.",fact:"L'iguane marin éternue pour rejeter le sel de mer.",
+    races:[{n:'Iguane vert'},{n:'Iguane marin rouge',g:15,a:{c:'#b8574a',d:'#7c352c',b:'#e0a08c',spine:'#3f6f5a',tip:'#7c352c',spots:'#8c3c32'}}]},
+  salamandre:{n:'Salamandre',b:'volcan',r:2,hq:5,diet:'carni',like:'gamelle',amis:['komodo'],cry:['sine',620,820,.12,3],why:"Sa mousse humide a séché avec la chaleur.",fact:"La salamandre respire en partie par la peau.",
+    races:[{n:'Salamandre tachetée'},{n:'Salamandre de feu',j:12,a:{blobs:'#ff7a2b'}}]},
+  komodo:{n:'Dragon de Komodo',b:'volcan',r:3,hq:5,diet:'carni',like:'gamelle',amis:['salamandre'],cry:['sawtooth',110,70,.8,1],why:"Le plus grand des lézards attend sur un rocher au milieu de la lave.",fact:"Le dragon de Komodo peut mesurer trois mètres de long.",
+    races:[{n:'Dragon de Komodo'},{n:'Dragon doré',g:25,a:{c:'#e0b04a',d:'#a87a22',b:'#f7dc98',tip:'#a87a22'}}]}
 };
 const SPS=Object.keys(AN);
 const FOODS=['carotte','poisson','banane','bambou','feuille','gamelle','baies'];
@@ -79,5 +108,6 @@ const NAMES=['Noisette','Caramel','Filou','Praline','Biscuit','Câline','Pépin'
 /* Accessoires des animaux, à fabriquer à l'Atelier */
 const COS={
   fleur:{n:'Fleur',g:60,l:1},echarpe:{n:"Écharpe d'hiver",g:120,l:1},badge:{n:'Badge de héros',g:200,l:2},
-  noeud:{n:'Nœud papillon',g:300,l:2},paille:{n:'Chapeau de paille',g:600,l:3},couronne:{n:'Couronne',g:2500,l:4}
+  noeud:{n:'Nœud papillon',g:300,l:2},paille:{n:'Chapeau de paille',g:600,l:3},couronne:{n:'Couronne',g:2500,l:4},
+  bonnet:{n:'Bonnet de Noël',g:0,l:9,sea:'noel'},oreilles:{n:'Oreilles de Pâques',g:0,l:9,sea:'paques'},lunettes:{n:'Lunettes de soleil',g:0,l:9,sea:'plage'},sorcier:{n:'Chapeau de sorcier',g:0,l:9,sea:'halloween'}
 };

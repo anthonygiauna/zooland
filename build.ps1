@@ -15,4 +15,11 @@ $html = $html.Replace('</body>', "<script>`n'use strict';`n{`n" + $js.ToString()
 $dist = Join-Path $PSScriptRoot 'dist'
 [void](New-Item -ItemType Directory -Force $dist)
 [IO.File]::WriteAllText((Join-Path $dist 'index.html'), $html, $utf8)
+# Fichiers de l'appli installable ; la version du cache suit le contenu
+$pwa = Join-Path $src 'pwa'
+[void](New-Item -ItemType Directory -Force (Join-Path $dist 'icons'))
+Copy-Item (Join-Path $pwa 'manifest.webmanifest') $dist -Force
+Copy-Item (Join-Path $pwa 'icons\*.png') (Join-Path $dist 'icons') -Force
+$h = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($utf8.GetBytes($html))).Replace('-', '').Substring(0, 10).ToLower()
+[IO.File]::WriteAllText((Join-Path $dist 'sw.js'), [IO.File]::ReadAllText((Join-Path $pwa 'sw.js'), $utf8).Replace('__VERSION__', $h), $utf8)
 "dist/index.html : $([math]::Round($html.Length / 1kb)) Ko"

@@ -13,14 +13,14 @@ function canPut(t,id,x,y){const s=B[t].s;if(x<0||y<0||x+s>N||y+s>N)return false;
 function checkPlace(){pl.ok=canPut(pl.t,pl.id,pl.x,pl.y)}
 function clearPaths(b){const s=B[b.t].s;S.b=S.b.filter(o=>o===b||o.t!=='chemin'||b.t==='chemin'||o.x<b.x||o.y<b.y||o.x>=b.x+s||o.y>=b.y+s)}
 function newBuilding(t,x,y){
-  const cost=buildCost(t),dec=isDec(t);
+  const cost=buildCost(t),dec=isDec(t);if(B[t].craft&&!(S.inv[t]>0))return null;
   if(S.gold<cost){toast("Il n'y a pas assez de pièces d'or.");sfx.no();return null}
   if(!dec&&works()>=BUILDERS){toast('Tes deux équipes de chantier sont occupées. Attends un peu ou relève un défi !');sfx.no();return null}
   S.gold-=cost;const b=newB(S.nid++,t,x,y,dec?1:0);S.b.push(b);if(B[t].craft)S.inv[t]--;clearPaths(b);rebuildOcc();if(!dec)startWork(b,B[t].t);save();return b;
 }
 function paintPath(x,y){if(x<0||y<0||x>=N||y>=N||occ[x][y])return;if(newBuilding('chemin',x,y)){noise(0,.05,900,.12)}refresh()}
 /* Sur téléphone, la carte glisse pour garder le bâtiment visible au-dessus de son panneau */
-function select(b){sel=b.id;buildOpen=false;refresh();if(vw<=820){const s=B[b.t].s,[x,y]=P(b.x+s/2,b.y+s/2),top=innerWidth>innerHeight?60:115,h=$('sel').getBoundingClientRect().top;glide={x,y:clamp(y+(vh/2-(top+Math.max(h,top+60))/2)/cam.z-20,-40,960)}}}
+function select(b){sel=b.id;buildOpen=false;refresh();if(vw<=820||vh<=480){const s=B[b.t].s,[x,y]=P(b.x+s/2,b.y+s/2),top=60,h=$('sel').getBoundingClientRect().top;glide={x,y:clamp(y+(vh/2-(top+Math.max(h,top+60))/2)/cam.z-20,-40,1090)}}}
 const ACT={
   qfold(){$('quests').classList.toggle('open');refresh()},
   'sel-hq'(){select(S.b.find(b=>b.t==='hq'))},
@@ -40,6 +40,7 @@ const ACT={
   rotate(){const b=byId(sel);b.f=b.f?0:1;sfx.click();save();refresh()},
   clean(){clean(byId(sel))},
   remove(){const b=byId(sel);if(!isDec(b.t))return;if(B[b.t].craft)S.inv[b.t]=(S.inv[b.t]||0)+1;else gain('gold',B[b.t].cost/2);S.b=S.b.filter(x=>x!==b);sel=null;rebuildOcc();sfx.coin();save();refresh()},
+  sell(){const b=byId(sel),why=sellWhy(b);if(why){toast(why);sfx.no();return}const v=sellValue(b);ask(`Démonter : ${B[b.t].n} ?`,`Tu récupères ${fmt(v)} pièces d'or, la moitié de ce qu'il a coûté. Ce bâtiment${b.l>1?` de niveau ${b.l}`:''} disparaîtra de la carte.`,'Démonter',()=>{closeModal();if(!S.b.includes(b)||sellWhy(b))return;const s=B[b.t].s,[x,y]=P(b.x+s/2,b.y+s/2);S.b=S.b.filter(o=>o!==b);sel=null;rebuildOcc();S.gold+=v;puff(x,y);sfx.build();toast(`+${fmt(v)} pièces d'or`,1);save();refresh()})},
   upgrade(){const b=byId(sel),why=upgradeWhy(b);if(why){toast(why);sfx.no();return}const u=upCost(b);if(!u||b.up)return;S.gold-=u.g;S.food-=u.f;startWork(b,u.t);save();refresh()},
   feed(){feed(byId(sel))},
   speed(a){openChallenge(a)},
@@ -74,7 +75,7 @@ const ACT={
   vip(){if(!lvlOf('accueil')){tab='bat';ACT.build();return}openModal('Accueil VIP',vipHTML,{kind:'vip',w:'520px'})},
   'vip-ok'(){const v=S.vip;if(!v||VIPS[v.k].c(v)<v.m){sfx.no();toast('Il manque encore quelque chose pour ce visiteur.');return}const g=gain('gold',v.g),h=gain('hearts',v.h);S.st.vip++;S.vip=null;S.vipAt=Date.now()+75e3;sfx.fanfare();const b=first('accueil'),[x,y]=bubblePos(b);fly('coin',x,y,'p-gold',9);toast(`Coffre VIP : +${fmt(g)} or, +${h} cœurs !`,1);closeModal();save();refresh()},
   'vip-skip'(){S.vip=null;S.vipAt=Date.now()+20e3;save();refresh()},
-  pet(id){const a=S.a.find(x=>x.id===+id);sfx.cry(a.sp);sfx.heart();const p=pets.get(a.id);if(p)p.joy=1.500;const i=$("aimg");i?.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.080)'},{transform:'none'}],{duration:CALM?1:420})},
+  pet(id){const a=S.a.find(x=>x.id===+id);if(!a)return;if(hug(a))toast(`${a.n} adore ! Amitié ${a.am} %, +1 cœur`,1);refresh();const i=$("aimg");i?.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.080)'},{transform:'none'}],{duration:CALM?1:420})},
   wild(id){const a=S.a.find(x=>x.id===+id);ask(`Relâcher ${a.n} ?`,`${a.n} est en pleine forme et peut retrouver la vie sauvage. Sa place sera libérée et tu gagneras 10 cœurs. Il ne reviendra pas.`,'Bon voyage !',()=>{S.a=S.a.filter(x=>x!==a);pets.delete(a.id);gain('hearts',10);sfx.fanfare();closeModal();toast(`${a.n} est libre. Merci pour tout !`,1);save();refresh()})},
   quest(id){
     const q=QUESTS.find(q=>q.id===id),[v,m]=q.v(S);
@@ -88,16 +89,18 @@ const ACT={
   fam(id){const f=FAMILY.find(f=>f.id===id),t=familyTotals();if(S.fam.includes(id))return;if(t[f.k]<f.m){toast('Encore un petit effort en famille !');return}S.fam.push(id);const g=gain('gold',f.g);gain('hearts',f.h);sfx.fanfare();toast(`Bravo la famille ! +${fmt(g)} or, +${f.h} cœurs`,1);save();openFamily()},
   close:closeModal,yes(){const f=onYes;onYes=null;f&&f()},
   rename(){const v=$('ren').value.trim().slice(0,20);if(v){S.name=v;save();closeModal();toast('Nouveau nom enregistré !',1)}},
-  async copy(){const t=exportCode();try{await navigator.clipboard.writeText(t);toast('Sauvegarde copiée !',1)}catch(e){const c=$('code');c.value=t;c.focus();c.select();toast('Texte sélectionné : copie avec Ctrl+C ou un appui long.')}},
-  download(){save();const u=URL.createObjectURL(new Blob([exportCode()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='zooland-'+(S.name.normalize('NFD').replace(/[^a-z0-9]+/gi,'-').toLowerCase()||'partie')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);toast('Si rien ne se télécharge, utilise « Copier le texte ».')},
+  async copy(){const t=exportCode();try{await navigator.clipboard.writeText(t);S.ex=Date.now();toast('Sauvegarde copiée !',1)}catch(e){const c=$('code');c.value=t;c.focus();c.select();toast('Texte sélectionné : copie avec Ctrl+C ou un appui long.')}},
+  async 'send-save'(){save();const f=saveFile();if(await shareFile(f,'Ma partie Zooland')){S.ex=Date.now();save();openSave()}},
+  download(){save();S.ex=Date.now();const u=URL.createObjectURL(new Blob([exportCode()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=saveName()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);toast('Si rien ne se télécharge, utilise « Copier le texte ».')},
   import(){const s=importCode($('code').value);if(!s){toast("Cette sauvegarde n'est pas valide.");sfx.no();return}const i=slot;ask('Remplacer la partie ?',`La partie « ${S.name} » sera remplacée par « ${s.name} ». L'ancienne sera perdue.`,'Remplacer',()=>{closeModal();store.set('slot'+i,JSON.stringify(s));play(i);toast('Partie restaurée !',1)})},
   quit(){save();closeModal();showTitle()},
   play(i){play(+i)},
   create(i){newSlot=+i;avatar='renard';openModal('Nouveau Zooland',createHTML,{kind:'create',w:'520px'});$('sname').addEventListener('keydown',e=>{if(e.key==='Enter')ACT['create-ok']()})},
   avatar(k){const v=$('sname').value;avatar=k;sfx.cry(k);for(const b of document.querySelectorAll('.avs button'))b.classList.toggle('on',b.dataset.a===k);$('sname').value=v},
-  'create-ok'(){const n=$('sname').value.trim().slice(0,20)||'Mon sanctuaire';store.set('slot'+newSlot,JSON.stringify(newState(n,avatar)));closeModal();play(newSlot);openModal('Bienvenue !',`<div class="center"><img src="${animalURL(avatar)}" alt="" width="150" height="150"><p>Des animaux ont besoin de toi. Commence par la <b>Ferme à baies</b>, un <b>Enclos Forêt</b> et une <b>Clinique</b>, puis pars en mission !</p><p>Quand un objectif devient doré, touche-le pour recevoir ta récompense.</p><button class="btn coral" data-act="close">C'est parti !</button></div>`,{w:'480px'})},
-  erase(i){const s=readSlot(+i);ask('Effacer cette partie ?',`« ${s?s.name:'Ce sanctuaire'} » sera supprimé pour toujours, avec tous ses animaux.`,'Effacer',()=>{store.del('slot'+i);closeModal();showTitle()})}
+  'create-ok'(){const n=$('sname').value.trim().slice(0,20)||'Mon sanctuaire';store.set('slot'+newSlot,JSON.stringify(newState(n,avatar)));closeModal();play(newSlot);openModal('Bienvenue !',`<div class="center"><img src="${animalURL(avatar)}" alt="" width="120" height="120"><p>Des animaux ont besoin de toi ! Suis la main : elle te montre comment ouvrir ton sanctuaire et sauver ton premier animal.</p><button class="btn coral" data-act="close">C'est parti !</button></div>`,{w:'480px'})},
+  bio(z){if(S.bio.includes(z)||!bioDone(z))return;S.bio.push(z);S.inv.trophee=(S.inv.trophee||0)+1;const g=gain('gold',bioGold(z));gain('hearts',15);sfx.fanfare();toast(`Biome ${BIO[z]} complété : +${fmt(g)} or, +15 cœurs et un trophée à poser !`,1);save();openAlbum()},
+  erase(i){const s=readSlot(+i);ask('Effacer cette partie ?',`« ${s?s.name:'Ce sanctuaire'} » sera supprimé pour toujours, avec tous ses animaux.`,'Effacer',()=>{store.del('slot'+i);store.del('bak'+i);closeModal();showTitle()})}
 };
 let newSlot=0,avatar='renard';
 const createHTML=`<div class="center"><label for="sname">Nom de ton parc</label><input type="text" id="sname" maxlength="20" placeholder="Le refuge de Léa"><p>Choisis ta mascotte</p><div class="avs">${['renard','panda','pingouin','lapin','tortue','lion'].map((k,i)=>`<button data-act="avatar" data-a="${k}" class="${i?'':'on'}" aria-label="${AN[k].n}"><img src="${animalURL(k)}" alt=""></button>`).join('')}</div><button class="btn coral" data-act="create-ok">Créer mon Zooland</button></div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!['answer','avatar','lane','mute'].includes(b.dataset.act))sfx.click();ACT[b.dataset.act]?.(b.dataset.a)}else if(e.target===$('modal')&&['info','album','missions','family','save','animal','kitchen','workshop','garage','vip','skins'].includes(modalKind))closeModal()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!['answer','avatar','lane','mute'].includes(b.dataset.act))sfx.click();ACT[b.dataset.act]?.(b.dataset.a)}else if(e.target===$('modal')&&['info','album','missions','family','save','animal','kitchen','workshop','garage','vip','skins','menu','gift','fete','opts','snap'].includes(modalKind))closeModal()});

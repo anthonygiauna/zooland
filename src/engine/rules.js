@@ -48,6 +48,23 @@ function collect(b){
   b.st-=got;if(food)S.st.harvest++;else if(isEnc(b.t))S.st.collect++;
   floatText(x,y,'+'+got,food?'#c9ff9a':'#ffe27a');fly(food?'food':'coin',x,y,food?'p-food':'p-gold',Math.min(8,3+got/20));food?sfx.food():sfx.coin();refresh();return true;
 }
+/* Caresse : elle compte toutes les 2 minutes et fait grandir l'amitié */
+function hug(a){
+  const now=Date.now(),p=pets.get(a.id);if(p){p.joy=1.500;p.act='';p.w=1}sfx.cry(a.sp,a.ne?1.500:1);S.st.hugs++;
+  if(now-a.pt<12e4)return false;a.pt=now;a.am=Math.min(100,a.am+10);gain('hearts',1);sfx.heart();vib(15);save();return true;
+}
+/* Naissances et croissance, appelé à chaque battement */
+function nursery(b,dt,now){
+  for(const a of inside(b))if(a.ne&&now>a.ne+GROW){a.ne=0;toast(`${a.n} est devenu grand !`,1);sfx.done()}
+  if(nestWhy(b)!=='ok'){b.nb=Math.max(0,b.nb-dt*.25);return}
+  b.nb+=dt;if(b.nb<NEST||modalKind||pl||S.tu)return;b.nb=0;
+  const[a,m]=couple(b),n=AN[a.sp].races.length,ra=Math.random()<.2?Math.floor(Math.random()*n):pick([a.ra,m.ra]),k=newA(S.nid++,a.sp,ra,{h:1,e:b.id,ne:now,n:freshName()});
+  S.a.push(k);S.st.births++;const al=S.al[a.sp]||(S.al[a.sp]=AN[a.sp].races.map(()=>0));al[ra]++;gain('hearts',6);save();sfx.fanfare();vib([20,60,20]);
+  for(const x of[a,m]){const p=pets.get(x.id);if(p)p.joy=2.500}
+  openModal('Un bébé est né !',`<div class="center"><img src="${animalURL(k.sp,k.ra)}" alt="" width="120" height="120"><p><b>${esc(a.n)}</b> et <b>${esc(m.n)}</b> accueillent un bébé ${AN[k.sp].n}. Il grandira en quelques minutes.</p><p><b>+6</b> ${ic('heart')}</p><label for="aname">Comment s'appelle-t-il ?</label><input type="text" id="aname" maxlength="14" value="${esc(k.n)}" style="max-width:280px;text-align:center"><div><button class="btn coral" data-act="close" autofocus>Bienvenue !</button></div></div>`,{kind:'named',w:'460px',onClose(){save();refresh()}});
+  $('aname').addEventListener('input',e=>{const v=e.target.value.trim().slice(0,14);if(v)k.n=v});
+}
+const freshName=()=>pick(NAMES.filter(n=>!S.a.some(a=>a.n===n)))||pick(NAMES);
 function feed(b){
   const list=inside(b),n=mealCost(b);if(!list.length)return;
   if(b.fed>Date.now()+FED*.75){toast("Ils n'ont pas faim pour l'instant.");return}
@@ -93,16 +110,19 @@ function missionLock(sp){
   if(S.food<mCost(sp))return`Il faut ${mCost(sp)} de nourriture`;
   return'';
 }
+/* Façon de voyager selon la zone, et bonus de nuit quand on conduit soi-même */
+const rideOf=sp=>['lagon','marais','ocean'].includes(AN[sp].b)?'bateau':['banquise','volcan'].includes(AN[sp].b)?'helico':'jeep';
+const RIDE={jeep:'Conduire',bateau:'Naviguer',helico:'Voler'};
 function startMission(sp,drive){
   const why=missionLock(sp);if(why){toast(why);sfx.no();return}
   S.food-=mCost(sp);const g=gear(),rg=inTeam('ranger'),dur=(drive?90:mTime(sp))*1e3,
-    m={id:S.nid++,sp,dur,end:Date.now()+dur,gear:g,hb:10*inTeam('vet')+(g==='kit'?25:0),pw:inTeam('vet')+rg+inTeam('bota'),rr:Math.min(.8,.32+.03*rg+(g==='jumelles'?.2:0))};S.m.push(m);save();
+    m={id:S.nid++,sp,dur,end:Date.now()+dur,gear:g,hb:10*inTeam('vet')+(g==='kit'?25:0),pw:inTeam('vet')+rg+inTeam('bota'),rr:Math.min(.8,.32+.03*rg+(g==='jumelles'?.2:0)+(drive&&night()>.5?.15:0))};S.m.push(m);save();
   if(drive)startJeep(m);else{sfx.build();toast(`L'équipe part secourir : ${AN[sp].n} !`,1);refresh()}
 }
 /* star = 0 : l'équipe est partie seule, le résultat dépend du risque de la zone et de sa force */
 function endMission(m,star,ber=0){
   const sp=m.sp,auto=!star,risk=ZONES[AN[sp].b].risk;if(auto){const k=Math.random()+m.pw*.05-risk*.15;star=k>.55?3:k>.05?2:1}
-  const n=AN[sp].races.length,ra=Math.random()<m.rr?(n>2&&Math.random()<.35?2:1):0,a={id:S.nid++,sp,ra,n:'',e:0,h:0,star,hb:m.hb,cos:'',bo:0,bk:1};
+  const n=AN[sp].races.length,ra=Math.random()<m.rr?(n>2&&Math.random()<.35?2:1):0,a=newA(S.nid++,sp,ra,{star,hb:m.hb});
   S.m=S.m.filter(x=>x!==m);S.a.push(a);S.st.missions++;
   const f=gain('food',ber*4+(m.gear==='panier'?15+R_FOOD[AN[sp].r]*.4:0)),g=gain('gold',star*10*(AN[sp].r+1));sfx.fanfare();setTimeout(()=>sfx.cry(sp),900);save();
   const html=`<div class="center"><img src="${animalURL(sp,ra)}" alt="" width="170" height="170"><div>${`<svg class="ic" style="width:44px;height:44px"><use href="#i-star"/></svg>`.repeat(star)}</div><p><b>${raceOf(a).n}</b> <span class="rar r${AN[sp].r}">${RAR[AN[sp].r]}</span>${ra?' <span class="rar r3">Race rare !</span>':''}</p><p>${auto?star===3?"L'équipe a été formidable, tout s'est passé en douceur.":star===2?"Quelques détours, mais l'équipe a bien travaillé.":"La route a été difficile, mais tout le monde est rentré.":'Bien conduit ! Tout le monde est rentré.'}</p><div class="choices"><span class="stat">${ic('coin')}+${g}</span>${f?`<span class="stat">${ic('food')}+${f}</span>`:''}<span class="stat">${ic('heart')}+${star*2} au soin</span></div><button class="btn coral" data-act="care" data-a="${a.id}">${ic('heart')}Le soigner maintenant</button></div>`;
@@ -118,6 +138,7 @@ function settle(a){
 
 /* ---------- Événements ---------- */
 const EVENTS=[
+  {k:'aurore',n:'Pluie d’étoiles',d:40,m:'Des étoiles filantes ! Chaque étoile touchée porte bonheur.',ok:()=>night()>.5,go(){sfx.done()}},
   {k:'pluie',n:'Pluie bienfaisante',d:40,m:'La pluie arrose tes jardins : récolte 3 fois plus rapide !',ok:()=>cnt(S,'jardin')>0,go(){sfx.rain()}},
   {k:'ecole',n:'Sortie scolaire',d:45,m:"Une école visite le sanctuaire : l'or des enclos est doublé !",ok:()=>S.a.some(a=>a.e),go(){for(let i=0;i<5;i++)spawnVisitor(false);sfx.done()}},
   {k:'vip',n:'Visiteur VIP',d:45,m:'Un visiteur en haut-de-forme est arrivé. Trouve-le et touche-le !',ok:()=>true,go(){spawnVisitor(true);sfx.done()}},
@@ -127,14 +148,15 @@ function startEvent(){const e=pick(EVENTS.filter(e=>e.ok()));ev={k:e.k,n:e.n,end
 
 /* ---------- Battement du jeu, 4 fois par seconde ---------- */
 function tick(){
-  if(!S||slot<0)return;const now=Date.now();
-  for(const b of S.b){produce(b,now);if(b.up&&now>=b.up.end){finishWork(b);save()}}
+  if(!S||slot<0)return;const now=Date.now(),dt=clamp(now-(tick.t||now),0,1e3);tick.t=now;
+  for(const b of S.b){produce(b,now);if(isEnc(b.t)&&b.l)nursery(b,dt,now);if(b.up&&now>=b.up.end){finishWork(b);save()}}
   for(const b of S.b)if(b.job&&now>=b.job.end)endJob(b);
   for(const m of[...S.m])if(now>=m.end&&(!jeep||jeep.m!==m))endMission(m,0);
   if(!S.vip&&lvlOf('accueil')&&now>S.vipAt){S.vip=newVip();toast('Nouvelle demande VIP à l’Accueil !',1)}
   // la mascotte ramasse une récolte de temps en temps
   if(S.hero.masc&&now>mascAt){mascAt=now+MASC_T[S.hero.masc-1]*1e3;const b=S.b.find(b=>!b.up&&['coin','food'].includes(bubbleOf(b))&&(b.t==='jardin'?S.food<foodCap():S.gold<goldCap()));if(b){collect(b);const v=vis.find(v=>v.masc);if(v)v.joy=1.200}}
   if(ev&&now>ev.end){ev=null;evAt=now+rnd(80,140)*1e3}
-  if(!ev&&now>evAt&&!modalKind&&!document.hidden)startEvent();
+  if(!ev&&now>evAt&&!modalKind&&!document.hidden&&!S.tu)startEvent();
+  feteTick(now);tuto();
   refresh();
 }

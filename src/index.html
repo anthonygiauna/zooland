@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Zooland</title>
-<meta name="claude:search" content="Jeu familial de gestion en français : on construit un sanctuaire animalier sur une île en vue isométrique, on part en mission de sauvetage, on soigne les animaux à la clinique puis on les installe dans leur enclos. Style cartoon coloré, dans l'esprit d'un Zoo Tycoon mêlé à Clash of Clans, sans aucune violence. 24 espèces et leurs races, quatre profils familiaux, atelier, équipe d'expédition, quêtes et mini-jeux.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Jeu familial de gestion en français : on construit un sanctuaire animalier sur une île en vue isométrique, on part en mission de sauvetage, on soigne les animaux à la clinique puis on les installe dans leur enclos. Style cartoon coloré, dans l'esprit d'un Zoo Tycoon mêlé à Clash of Clans, sans aucune violence. 36 espèces et leurs races, bébés, jour et nuit, fêtes de l'année, quatre profils familiaux, atelier, équipe d'expédition, quêtes et mini-jeux.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Zooland : sauve, soigne et chouchoute les animaux en famille.">
 <meta name="theme-color" content="#35b6c6">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zooland">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
@@ -39,6 +45,12 @@
 <symbol id="i-bambou" viewBox="0 0 24 24"><path d="M9 1h5v22H9z" fill="#79bf3f"/><path d="M8 7.500h7M8 15h7" stroke="#4b8a20" stroke-width="2"/><path d="M14 8c3-5 7-5 9-4-1 4-5 6-9 4zM9 15c-3-5-6-5-8-4 1 4 4 6 8 4z" fill="#58a52c"/></symbol>
 <symbol id="i-feuille" viewBox="0 0 24 24"><path d="M3 21C1 9 9 2 22 2c0 13-7 20-17 17z" fill="#62b935"/><path d="M3 22C7 14 12 10 18 6M9 14l1-6M12 11.500l6 .5" stroke="#3b7d1b" stroke-width="1.500" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-gamelle" viewBox="0 0 24 24"><path d="M4 11C5 5 19 5 20 11z" fill="#a8642f"/><circle cx="9" cy="8.500" r="1.800" fill="#d08a4c"/><circle cx="14" cy="8" r="1.800" fill="#d08a4c"/><path d="M1.500 11h21l-2.500 9H4z" fill="#3d9ed1"/><path d="M1.500 11h21l-.6 2.500H2.200z" fill="#7cc7ea"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 11h18v11H3z" fill="#e8364f"/><path d="M1.500 6.500h21v5.500h-21z" fill="#ff6b7f"/><path d="M10 6.500h4V22h-4z" fill="#ffe48e"/><path d="M12 6.500C8 6.500 5 5 6 2.500S11 2 12 6.500c1-4.500 5-6.500 6-4s-2 4-6 4z" fill="#ffc93c" stroke="#d9940f"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M2 6.500h5L9 3h6l2 3.500h5a1 1 0 011 1V20a1 1 0 01-1 1H2a1 1 0 01-1-1V7.500a1 1 0 011-1z" fill="currentColor"/><circle cx="12" cy="13.200" r="5.300" fill="#fff6e0"/><circle cx="12" cy="13.200" r="3.200" fill="#3d9ed1"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5.500h18M3 12h18M3 18.500h18" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="12" r="7.200" fill="currentColor"/><circle cx="12" cy="12" r="3.300" fill="#fff6e0"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2l6 6h-4v8h-4V8H6z" fill="currentColor"/><path d="M4 12v9h16v-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 16l-6-6h4V2h4v8h4z" fill="currentColor"/><path d="M4 14v7h16v-7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
 <canvas id="world" aria-label="Carte de ton sanctuaire"></canvas>
@@ -52,10 +64,9 @@
       <div class="pill" id="p-heart"><i style="background:#e0416a"></i><svg class="ic"><use href="#i-heart"/></svg><span></span></div>
     </div>
     <div id="tools">
-      <button class="btn plain round" id="mute" data-act="mute" aria-label="Couper ou remettre le son"></button>
-      <button class="btn plain round" data-act="family" aria-label="Profils de la famille" title="Famille"><svg class="ic"><use href="#i-fam"/></svg></button>
-      <button class="btn plain round" data-act="savegame" aria-label="Sauvegarde" title="Sauvegarde"><svg class="ic"><use href="#i-save"/></svg></button>
-      <button class="btn plain round" data-act="help" aria-label="Aide" title="Aide"><svg class="ic"><use href="#i-help"/></svg></button>
+      <button class="btn plain round" data-act="gift" aria-label="Cadeau du jour"><svg class="ic"><use href="#i-gift"/></svg><span class="dot" id="d-gift"></span></button>
+      <button class="btn plain round" data-act="photo" aria-label="Mode photo"><svg class="ic"><use href="#i-photo"/></svg></button>
+      <button class="btn plain round" data-act="menu" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg><span class="dot" id="d-menu"></span></button>
     </div>
   </div>
   <section id="quests"><h2>Objectifs</h2><div id="qlist"></div><button id="qfold" data-act="qfold"></button></section>
@@ -80,7 +91,10 @@
   <h1 id="logo"></h1>
   <p>Sauve, soigne et chouchoute les animaux, en famille</p>
   <div id="slots"></div>
+  <button id="install" class="btn sun hide" data-act="install"><svg class="ic"><use href="#i-down"/></svg>Installer le jeu</button>
 </div>
+<div id="visit" class="hide"></div>
+<div id="photo" class="hide"></div>
 
 <div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mtitle">
   <div class="sheet">
@@ -89,20 +103,27 @@
   </div>
 </div>
 <div id="toasts" role="status" aria-live="polite"></div>
+<div id="hand" class="hide" aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M16 26V8a5 5 0 0110 0v14l12 3c5 1.500 7 5 6 10l-3 13c-1 4-4 6-8 6H23c-4 0-6-1.500-8-5L5 33c-2-4 3-8 7-5z" fill="#fff" stroke="#4a2c1a" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div id="tbox" class="hide"></div>
+<div id="tourne" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><g class="tel"><rect x="38" y="14" width="44" height="86" rx="9" fill="#4a2c1a"/><rect x="43" y="22" width="34" height="68" rx="3" fill="#8bd362"/><circle cx="60" cy="58" r="12" fill="#ffc93c"/><circle cx="60" cy="95" r="2.500" fill="#fff6e0"/></g></svg><h2>Tourne ton téléphone</h2><p>Zooland se joue à l'horizontale. Si rien ne bouge, enlève le verrouillage de la rotation.</p><button id="t-go" class="btn sun" data-act="wide">Passer en plein écran</button></div>
 <script src="data/config.js"></script>
 <script src="data/species.js"></script>
 <script src="data/buildings.js"></script>
 <script src="data/quests.js"></script>
+<script src="data/saisons.js"></script>
 <script src="engine/utils.js"></script>
 <script src="engine/state.js"></script>
 <script src="engine/audio.js"></script>
 <script src="engine/art.js"></script>
+<script src="engine/ciel.js"></script>
 <script src="engine/world.js"></script>
 <script src="engine/rules.js"></script>
 <script src="components/logo.js"></script>
 <script src="components/ui.js"></script>
 <script src="components/minigames.js"></script>
 <script src="components/actions.js"></script>
+<script src="components/extras.js"></script>
+<script src="components/tutoriel.js"></script>
 <script src="engine/input.js"></script>
 <script src="engine/main.js"></script>
 </body>
