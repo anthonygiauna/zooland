@@ -7,7 +7,9 @@ Jeu familial en français, pour téléphone tenu à l'horizontale : on sauve des
 - un tutoriel guidé, puis un bouton « Que faire ? » et des flèches vertes sur ce qui peut être amélioré
 - missions en jeep, en bateau et en hélicoptère
 - cadeau du jour, fêtes de l'année, mode photo
+- salle de jeux (les paires, pluie de baies, qui suis-je ?) et 18 trophées
 - amis, visites et cadeaux entre téléphones par un simple lien, sans serveur ni compte
+- en option, codes d'amis et même partie sur plusieurs appareils avec le petit serveur de `serveur/`
 - s'installe sur l'écran d'accueil (Android et iPhone)
 
 ## Jouer
@@ -17,6 +19,7 @@ Ouvrir `dist/index.html` dans un navigateur. La partie s'enregistre dans le navi
 - `src/data/` : équilibrage, espèces et races, bâtiments, quêtes
 - `src/engine/` : état et sauvegarde, sons, dessins, ciel, carte, règles, commandes
 - `src/components/` : logo, interface, mini-jeux, actions, tutoriel, menu et visites
+- `serveur/` : serveur facultatif, avec sa notice d'installation
 - `src/pwa/` : icônes et installation sur le téléphone
 - `src/styles/` : apparence
 - `dist/` : le jeu assemblé, prêt à publier

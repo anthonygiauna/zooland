@@ -19,7 +19,7 @@ function showTitle(){
 }
 function play(i){
   const s=readSlot(i);if(!s){toast("Cette partie n'a pas pu être lue.");showTitle();return}
-  wide();navigator.storage?.persist?.().catch(()=>{});const raw=store.get('slot'+i);if(raw)store.set('bak'+i,JSON.stringify(s));store.set('last',String(i));
+  const vu=s.last;wide();navigator.storage?.persist?.().catch(()=>{});const raw=store.get('slot'+i);if(raw)store.set('bak'+i,JSON.stringify(s));store.set('last',String(i));
   resetView();visit=null;$('visit').classList.add('hide');S=s;slot=i;groundCv=paintGround();rebuildOcc();mascAt=Date.now()+15e3;const now=Date.now();soinAway(now);weekList();const away=(now-s.last)/6e4;
   evAt=now+70e3;const before=S.b.reduce((n,b)=>n+b.st,0);for(const b of S.b)produce(b,now);
   $('title').classList.add('hide');$('ui').classList.remove('hide');homeCam();
@@ -30,13 +30,14 @@ function play(i){
   }
   save();if(S.st.rescued>2&&now-S.ex>5*864e5)setTimeout(()=>{if(slot===i&&!modalKind)toast('Pense à garder une copie de ta partie : Menu, Sauvegarde.')},25e3);
   if(!storageOK)toast('Ce navigateur bloque la sauvegarde. Pense à exporter ta partie.');
+  enLigneOuvre(vu);
 }
 function boot(data){
   if(data?.slots)data.slots.forEach((v,i)=>{if(v&&!store.get('slot'+i))store.set('slot'+i,v)});
   applyOpt();$('logo').innerHTML=logoSVG();checkWide();resize();showTitle();installBoot();
   if(data?.slot>=0&&store.get('slot'+data.slot))play(data.slot);
   requestAnimationFrame(frame);setInterval(tick,250);setInterval(save,5000);setInterval(()=>{music();ambiance()},200);
-  readLink();
+  enLigneBoot();readLink();
 }
 addEventListener('resize',()=>{checkWide();resize()});addEventListener('hashchange',readLink);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();AC?.suspend?.().catch(()=>{})}else if(!muted)AC?.resume?.().catch(()=>{})});

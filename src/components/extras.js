@@ -21,7 +21,7 @@ function installBoot(){
   if(!standalone())$('install').classList.remove('hide');
   if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-const menuTiles=()=>[['gift','gift','Cadeau du jour',giftReady()],['etoiles','star','Mes étoiles',starNow()>S.et],['defis','ok','Défis de la semaine',weekReady()],['legendes','book','Légendes',legReady()],['amis','fam','Mes amis'],['fete','heart','Fête',(()=>{const f=feteNow();return!!f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k))})()],['photo','photo','Photo'],['family','paw','Famille'],['savegame','save','Sauvegarde'],['opts','gear','Réglages'],['help','help','Aide'],['install','down','Installer le jeu']].filter(t=>t[0]!=='install'||!standalone());
+const menuTiles=()=>[['gift','gift','Cadeau du jour',giftReady()],['etoiles','star','Mes étoiles',starNow()>S.et],['defis','ok','Défis de la semaine',weekReady()],['legendes','book','Légendes',legReady()],['jeux','jouet','Salle de jeux'],['trophees','star','Trophées',troPret()],['amis','fam','Mes amis'],['fete','heart','Fête',(()=>{const f=feteNow();return!!f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k))})()],['photo','photo','Photo'],['family','paw','Famille'],['savegame','save','Sauvegarde'],['opts','gear','Réglages'],['help','help','Aide'],['install','down','Installer le jeu']].filter(t=>t[0]!=='install'||!standalone());
 
 /* ---------- Cadeau du jour ---------- */
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -75,7 +75,7 @@ function parkState(d){
   return normalize({v:d.c?3:2,et:d.s,name:d.n,av:d.v,th:d.t,own:[d.t],b:d.b.slice(0,300).map(row).map(b=>({id:b[0],t:b[1],x:b[2],y:b[3],l:b[4],sk:b[5],f:b[6],j:b[7]})),a:d.a.slice(0,200).map(row).map(a=>({id:a[0],sp:a[1],ra:a[2],n:a[3],e:a[4],cos:a[5],ne:a[6]?Date.now():0,h:1})),q:[],st:{}});
 }
 /* v.c = code du parc : il permet de garder l'ami dans sa liste et de le mettre à jour */
-function visitBar(known){put($('visit'),`<b>Parc de ${esc(S.name)}</b><span>Niveau ${hqL(S)} · ${S.a.length} ${S.a.length>1?'animaux':'animal'}</span>${visit.c&&!known?`<button class="btn coral" data-act="ami-add">${ic('fam')}Ajouter à mes amis</button>`:''}<button class="btn sea" data-act="gift-send">${ic('gift')}Offrir un cadeau</button><button class="btn plain" data-act="visit-end">Rentrer</button>`)}
+function visitBar(known){put($('visit'),`<b>Parc de ${esc(S.name)}</b><span>Niveau ${hqL(S)} · ${S.a.length} ${S.a.length>1?'animaux':'animal'}</span>${visit.c&&!known?`<button class="btn coral" data-act="ami-add">${ic('fam')}Ajouter à mes amis</button>`:''}${visit.c&&SERVEUR&&(readSlot(visit.back>=0?visit.back:0)?.cle)?`<button class="btn coral" data-act="ami-coeur">${ic('heart')}Laisser un cœur</button>`:''}<button class="btn sea" data-act="gift-send">${ic('gift')}Offrir un cadeau</button><button class="btn plain" data-act="visit-end">Rentrer</button>`)}
 function startVisit(s,back=-1,from={}){
   if(!s){toast("Ce lien de visite n'est pas lisible.");return}
   save();closeModal();slot=-1;resetView();S=s;for(const b of S.b){b.fed=Date.now()+1e10;b.cl=Date.now()+1e10}visit={back,name:s.name,d:from.d,c:from.c};groundCv=paintGround();rebuildOcc();homeCam();
@@ -88,6 +88,9 @@ async function shareLink(url,text){
   openModal('Ton lien',`<div class="center"><p>${esc(text)}</p><textarea id="lnk" readonly aria-label="Lien à envoyer">${esc(url)}</textarea><button class="btn coral" data-act="copy-link">Copier le lien</button></div>`,{w:'520px'});return true;
 }
 async function readLink(){
+  const r=/^#r=([A-HJ-NP-Z2-9]{16})$/.exec(location.hash);
+  if(r&&SERVEUR){history.replaceState(null,'',location.pathname+location.search);const i=[0,1,2,3].find(k=>readSlot(k)?.cle===r[1])??[0,1,2,3].find(k=>!store.get('slot'+k));
+    if(i==null)toast('Les 4 emplacements sont pris. Libère une place, puis rouvre le lien.');else ask('Retrouver ton parc ici ?','Ta partie en ligne va arriver sur cet appareil.','Oui',()=>reprendre(r[1],i));return}
   const m=/^#([vg])=([zj][\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
   try{const d=await unpack(m[2]);if(m[1]==='v'){startVisit(parkState(d),slot>=0?slot:-1,typeof d.c==='string'&&/^[A-Z2-9]{8}$/.test(d.c)?{d:m[2],c:d.c}:{});return}
     if(typeof d.i!=='string'||!/^[\w-]{6,40}$/.test(d.i))throw 0;pendGift={i:d.i,f:String(d.f||'Un ami').slice(0,20)};giftFor();
@@ -102,7 +105,7 @@ function giftFor(){
 const optsHTML=()=>`<div class="opts">${[['mute','Sons du jeu',!muted],['o-mus','Musique',opt.mus],['o-amb',"Bruits de la nature",opt.amb],['o-voix','Voix qui lit les consignes',opt.voix],['o-vib','Vibrations',opt.vib],['o-gau','Mode gaucher',opt.gau]].map(([a,n,on])=>`<button class="btn ${on?'':'plain'}" id="op-${a}" data-act="${a}">${ic(on?'ok':'x')}${n} : ${on?'oui':'non'}</button>`).join('')}</div><div class="box"><h3>Taille du texte</h3><div class="choices">${['Normale','Grande','Très grande'].map((n,i)=>`<button class="btn ${opt.txt===i?'coral':'plain'}" data-act="o-txt" data-a="${i}">${n}</button>`).join('')}</div></div><div class="box"><h3>Difficulté des mini-jeux</h3>${ageHTML(S.age,'o-age')}</div><p class="center small" style="margin-top:12px">La musique change selon l'enclos que tu regardes. Les vibrations ne marchent pas sur iPhone.</p>`;
 
 Object.assign(ACT,{
-  menu(){openModal('Menu',()=>`<div class="tiles">${menuTiles().map(([a,i,n,d])=>`<button class="tile" data-act="${a}">${bigIc(i)}${n}${d?'<span class="dot">!</span>':''}</button>`).join('')}</div>`,{kind:'menu',w:'640px'})},
+  menu(){openModal('Menu',()=>`<div class="tiles">${menuTiles().map(([a,i,n,d])=>`<button class="tile" data-act="${a}">${bigIc(i)}${n}${d?'<span class="dot">!</span>':''}</button>`).join('')}</div>`,{kind:'menu',w:'760px'})},
   gift(){openModal('Cadeau du jour',giftHTML,{kind:'gift',w:'760px'})},
   'gift-ok'(){if(!giftReady())return;const g=GIFTS[S.gd.n%7];S.gd={n:S.gd.n+1,d:today()};if(g.gold)gain('gold',goldCap()*g.gold);if(g.food)gain('food',foodCap()*g.food);if(g.hearts)gain('hearts',g.hearts);if(g.tr)for(const k in S.tr)S.tr[k]+=g.tr;sfx.fanfare();toast('Merci pour ta visite ! Cadeau reçu.',1);save();refresh()},
   fete(){openModal(feteNow()?.n||'Les fêtes de Zooland',feteHTML,{kind:'fete',w:'600px'})},

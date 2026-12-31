@@ -352,3 +352,9 @@ html{touch-action:manipulation;overscroll-behavior:none}
 #toasts{top:74px;bottom:auto;left:58%;transform:translateX(-50%);width:max-content;max-width:36vw}#toasts .toast{padding:7px 14px;font-size:15px}
 #quests .q small{white-space:normal;font-size:13px;line-height:1.1}#quests .q{padding-top:4px;padding-bottom:4px}
 }
+.code{font-size:25px;letter-spacing:2px;color:#1b718b;user-select:all;-webkit-user-select:all}#acode,#kcode{text-transform:uppercase;font-size:19px;letter-spacing:1px}
+/* Salle de jeux et trophées */
+.memo{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}.mc{aspect-ratio:.82;border:3px solid #fff8e6;border-radius:13px;background:repeating-linear-gradient(45deg,#8a5fd0 0 9px,#7a4fc2 9px 18px);padding:2px;cursor:pointer;box-shadow:0 3px 0 #5b379a;transition:transform .15s;min-width:0}.mc img{width:100%;height:100%;object-fit:contain;visibility:hidden}.mc.on{background:#fff6dc;box-shadow:0 3px 0 #dfbd83;transform:scale(1.04)}.mc.on img{visibility:visible}.mc.ok{background:#cfe9b2}
+.quiz{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}.quiz img{width:100%}.quiz .ic{width:28px;height:28px}.ombre{filter:brightness(0) opacity(.75)}
+.tro{cursor:default!important;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.tro svg:first-child{width:58px;height:52px}.tro .bar{flex:0 0 18px;width:100%;min-width:0!important;margin-top:auto}.tro.own{background:#fff0bd}.tro .btn,.tro .stat{margin-top:auto}
+@media(max-height:480px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tile{font-size:13px}}

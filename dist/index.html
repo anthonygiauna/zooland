@@ -369,6 +369,12 @@ html{touch-action:manipulation;overscroll-behavior:none}
 #toasts{top:74px;bottom:auto;left:58%;transform:translateX(-50%);width:max-content;max-width:36vw}#toasts .toast{padding:7px 14px;font-size:15px}
 #quests .q small{white-space:normal;font-size:13px;line-height:1.1}#quests .q{padding-top:4px;padding-bottom:4px}
 }
+.code{font-size:25px;letter-spacing:2px;color:#1b718b;user-select:all;-webkit-user-select:all}#acode,#kcode{text-transform:uppercase;font-size:19px;letter-spacing:1px}
+/* Salle de jeux et trophées */
+.memo{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}.mc{aspect-ratio:.82;border:3px solid #fff8e6;border-radius:13px;background:repeating-linear-gradient(45deg,#8a5fd0 0 9px,#7a4fc2 9px 18px);padding:2px;cursor:pointer;box-shadow:0 3px 0 #5b379a;transition:transform .15s;min-width:0}.mc img{width:100%;height:100%;object-fit:contain;visibility:hidden}.mc.on{background:#fff6dc;box-shadow:0 3px 0 #dfbd83;transform:scale(1.04)}.mc.on img{visibility:visible}.mc.ok{background:#cfe9b2}
+.quiz{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}.quiz img{width:100%}.quiz .ic{width:28px;height:28px}.ombre{filter:brightness(0) opacity(.75)}
+.tro{cursor:default!important;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.tro svg:first-child{width:58px;height:52px}.tro .bar{flex:0 0 18px;width:100%;min-width:0!important;margin-top:auto}.tro.own{background:#fff0bd}.tro .btn,.tro .stat{margin-top:auto}
+@media(max-height:480px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tile{font-size:13px}}
 </style>
 </head>
 <body>
@@ -478,6 +484,7 @@ html{touch-action:manipulation;overscroll-behavior:none}
    DONNÉES : équilibrage général
    ===================================================================== */
 let N=16;                          // taille de la grille : 20 quand le Pavillon atteint le niveau 6
+let SERVEUR='';                    // adresse du serveur en ligne (dossier serveur/) ; vide = tout reste sur l'appareil
 const SLOTS=4;                     // profils familiaux
 const RAR=['Commun','Rare','Épique','Légendaire'];
 const R_GOLD=[40,70,120,200];      // pièces par minute et par animal
@@ -692,6 +699,14 @@ const B={
   fontaine:{n:'Fontaine',s:1,z:34,cat:'dec',cost:450,joy:6,craft:3},
   statue:{n:'Statue dorée',s:1,z:50,cat:'dec',cost:1500,joy:10,craft:4},
   /* sea : décor de saison, gagné pendant l'événement ; craft 9 = jamais proposé à l'Atelier */
+  champis:{n:'Champignons rigolos',s:1,z:26,cat:'dec',cost:60,joy:1},
+  mare:{n:'Petite mare',s:1,z:6,cat:'dec',cost:110,joy:2},
+  haie:{n:'Buisson lapin',s:1,z:44,cat:'dec',cost:180,joy:2},
+  ballons:{n:'Bouquet de ballons',s:1,z:60,cat:'dec',cost:240,joy:3},
+  balance:{n:'Balançoire',s:1,z:44,cat:'dec',cost:350,joy:4},
+  trampo:{n:'Trampoline',s:1,z:16,cat:'dec',cost:480,joy:4},
+  arche:{n:'Arche fleurie',s:1,z:54,cat:'dec',cost:700,joy:5},
+  moulin:{n:'Petit moulin',s:1,z:64,cat:'dec',cost:1200,joy:7},
   sapinoel:{n:'Sapin de Noël',s:1,z:60,cat:'dec',cost:0,joy:5,craft:9,sea:'noel'},
   cadeaux:{n:'Montagne de cadeaux',s:1,z:24,cat:'dec',cost:0,joy:6,craft:9,sea:'noel'},
   nid:{n:"Nid d'œufs",s:1,z:16,cat:'dec',cost:0,joy:5,craft:9,sea:'paques'},
@@ -935,15 +950,16 @@ function setGrid(){N=gridOf(hqL(S));BUILDERS=hqL(S)>=6?3:2}
 const newA=(id,sp,ra,o={})=>({id,sp,ra,n:'',e:0,h:0,star:1,hb:0,cos:'',bo:0,bk:1,ne:0,am:0,pt:0,...o});
 function newState(name,av){
   const now=Date.now();
-  const s={v:3,name,av,age:2,gu:1,vu:0,et:0,nat:0,nb:0,leg:{},wk:{w:'',b:{},d:[]},sv:[],ami:[],code:newCode(),gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
+  const s={v:3,name,av,age:2,gu:1,vu:0,et:0,nat:0,nb:0,leg:{},wk:{w:'',b:{},d:[]},sv:[],ami:[],code:newCode(),cle:'',rv:0,hc:0,gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
     tr:{baies:1,poisson:1,feuille:1},inv:{},cos:[],sk:[0],own:['ete'],th:'ete',
     hero:{vet:1,ranger:1,bota:1,masc:0,soin:0},team:['vet'],gear:'kit',vip:null,vipAt:now,
-    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0},
+    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0,jeux:0},jx:{d:'',n:0,memo:0,baies:0,quiz:0},tro:[],
     tu:1,ex:now,gd:{n:0,d:''},sea:{},bio:[],gf:[],vd:'',last:now};
   s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<8;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
   return s;
 }
-const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+/* code : code d'ami, public. cle : clé secrète de la sauvegarde en ligne ('' = hors ligne) */
+const newCode=(n=8)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
 /* Vérifie et répare une sauvegarde (y compris un fichier importé) */
 function normalize(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.b)||!Array.isArray(o.a))return null;
@@ -983,10 +999,12 @@ function normalize(o){
   s.cos=Object.keys(COS).filter(k=>arr(o.cos).includes(k));s.sk=[0,1,2].filter(i=>!i||arr(o.sk).includes(i));s.own=Object.keys(THEMES).filter(k=>k==='ete'||arr(o.own).includes(k));if(s.own.includes(o.th))s.th=o.th;
   for(const k of['vet','ranger','bota'])s.hero[k]=int(o.hero?.[k],1,5,1);s.hero.masc=int(o.hero?.masc,0,5,0);s.hero.soin=int(o.hero?.soin,0,5,0);
   s.age=int(o.age,0,2,2);s.gu=int(o.gu,0,9,0);s.et=int(o.et,0,5,0);s.vu=int(o.vu,0,999,o.al&&typeof o.al==="object"?Object.keys(o.al).length:0);s.nat=int(o.nat,0,1e5,0);s.nb=int(o.nb,0,NAT_MAX,0);if(typeof o.code==='string'&&/^[A-Z2-9]{8}$/.test(o.code))s.code=o.code;
+  if(typeof o.cle==='string'&&/^[A-HJ-NP-Z2-9]{16}$/.test(o.cle))s.cle=o.cle;s.rv=int(o.rv,0,1e9,0);s.hc=int(o.hc,0,1e12,0);
+  for(const k of['n','memo','baies','quiz'])s.jx[k]=int(o.jx?.[k],0,999,0);s.jx.d=String(o.jx?.d||'').slice(0,10);s.tro=arr(o.tro).filter(x=>typeof x==='string'&&/^[a-z0-9]{2,6}$/.test(x)).slice(0,60);
   for(const k in LEG)if(Number.isFinite(o.leg?.[k]))s.leg[k]=int(o.leg[k],0,4,0);
   s.sv=TALK.map(t=>t[0]).filter(k=>arr(o.sv).includes(k));
   if(o.wk&&/^\d{4}-\d{2}-\d{2}$/.test(o.wk.w)){s.wk.w=o.wk.w;for(const k in s.st)if(Number.isFinite(o.wk.b?.[k]))s.wk.b[k]=num(o.wk.b[k],0,1e6,0);s.wk.d=[0,1,2,3].filter(i=>arr(o.wk.d).includes(i))}
-  s.ami=arr(o.ami).filter(f=>f&&typeof f.d==='string'&&/^[zj][\w-]{1,30000}$/.test(f.d)&&typeof f.c==='string'&&/^[A-Z2-9]{8}$/.test(f.c)).slice(0,12).map(f=>({c:f.c,n:String(f.n||'Ami').slice(0,20),v:has(AN,f.v)?f.v:'renard',l:int(f.l,1,10,1),k:int(f.k,0,999,0),et:int(f.et,0,5,0),at:num(f.at,0,now,now),d:f.d}));
+  s.ami=arr(o.ami).filter(f=>f&&typeof f.d==='string'&&/^([zj][\w-]{1,30000})?$/.test(f.d)&&typeof f.c==='string'&&/^[A-Z2-9]{8}$/.test(f.c)).slice(0,12).map(f=>({c:f.c,n:String(f.n||'Ami').slice(0,20),v:has(AN,f.v)?f.v:'renard',l:int(f.l,1,10,1),k:int(f.k,0,999,0),et:int(f.et,0,5,0),at:num(f.at,0,now,now),d:f.d,ho:String(f.ho||'').slice(0,10)}));
   const hl=hqL(s);s.team=Object.keys(HERO).filter(k=>arr(o.team).includes(k)).slice(0,Math.min(3,hl));if(!s.team.length)s.team=['vet'];if(has(GEAR,o.gear))s.gear=o.gear;
   const v=o.vip;if(v&&has(VIPS,v.k)&&Number.isFinite(v.m)&&(v.k!=='bio'||has(BIO,v.a)))s.vip={k:v.k,a:v.k==='bio'?v.a:v.k==='rar'?int(v.a,1,3,1):0,m:int(v.m,1,100,1),g:num(v.g,0,1e5,100),h:num(v.h,0,500,3)};
   s.tu=o.tu===1&&s.st.rescued<2?1:0;s.ex=num(o.ex,0,now,now);s.gd={n:int(o.gd?.n,0,1e5,0),d:String(o.gd?.d||'').slice(0,10)};
@@ -1581,6 +1599,14 @@ const PAINT={
   banc(c){shadow(c,.5,.5,26);box(c,.2,.35,.6,.08,0,24,'#c98343','#b8733a','#8f5526');box(c,.2,.42,.6,.26,8,4,'#e0a062','#c98343','#a5673a');for(const x of[.24,.7])box(c,x,.58,.06,.06,0,8,'#5b4636','#5b4636','#42322a')},
   lampe(c){shadow(c,.5,.5,14);const[p,q]=P(.5,.5);ell(c,p,q,9,5,'#4a5560');c.fillStyle='#5c6a76';c.fillRect(p-2.500,q-48,5,48);ell(c,p,q-56,20,20,'#ffe78a40');poly(c,[[p-8,q-62],[p+8,q-62],[p+6,q-47],[p-6,q-47]],'#fff0a0','#4a5560',2);poly(c,[[p-11,q-62],[p+11,q-62],[p,q-72]],'#4a5560')},
   fontaine(c){shadow(c,.5,.5,38);const[p,q]=P(.5,.5);ell(c,p,q+1,38,20,'#a49a89');ell(c,p,q-7,38,20,'#d9d0c0');ell(c,p,q-7,32,16,'#4cc0dd');c.fillStyle='#c4baa9';c.fillRect(p-5,q-30,10,24);ell(c,p,q-30,19,8,'#a49a89');ell(c,p,q-33,19,8,'#e3dac9');ell(c,p,q-33,14,5.500,'#6fd4ea');for(const k of[-1,1]){curve(c,[p,q-46,p+k*12,q-50,p+k*15,q-34],'#dff8ffcc',3);curve(c,[p+k*16,q-32,p+k*25,q-26,p+k*24,q-10],'#dff8ffcc',3)}ell(c,p,q-47,4,6,'#e9fbff')},
+  champis(c){shadow(c,.5,.5,24);const[p,q]=P(.5,.5);for(const[a,b,s,f]of[[-12,-2,.8,'#a779e8'],[13,0,.7,'#ffb03a'],[1,5,1.200,'#f4553f']]){c.fillStyle='#fff3dc';rrect(c,p+a-5*s,q+b-17*s,10*s,18*s,4*s);c.fill();c.beginPath();c.ellipse(p+a,q+b-15*s,17*s,14*s,0,Math.PI,0);c.closePath();c.fillStyle=f;c.fill();for(const[i,j]of[[-8,-19],[2,-24],[8,-18]])ell(c,p+a+i*s,q+b+j*s,2.600*s,2.200*s,'#fff')}},
+  mare(c){const[p,q]=P(.5,.5);ell(c,p,q+1,38,20,'#a89878');ell(c,p,q-1,36,18,'#cbbd9a');ell(c,p,q,31,14,'#3fa9cf');ell(c,p-6,q-3,18,6,'#8fdcf0');for(const[a,b]of[[12,4],[-14,5]]){ell(c,p+a,q+b,8,4,'#4c9f3e');ell(c,p+a,q+b-3,3.500,2.600,'#ff9fc0')}for(const[a,b]of[[-31,-4],[27,-9],[30,5]])ell(c,p+a,q+b,6,4,'#b3aca0')},
+  haie(c){shadow(c,.5,.5,24);const[p,q]=P(.5,.5),f='#3f8f3a',g='#66b84c';for(const s of[-1,1]){ell(c,p+s*8,q-54,5.500,15,f,s*.15);ell(c,p+s*8-1,q-54,2.500,10,g,s*.15)}ell(c,p,q-13,21,16,f);ell(c,p,q-34,16,14,f);ell(c,p-6,q-17,11,9,g);ell(c,p-5,q-38,8,6,g);for(const[a,b]of[[9,-10],[-13,-8],[11,-30],[2,-22]])ell(c,p+a,q+b,2.200,2.200,'#ff9fc0');box(c,.3,.3,.4,.4,0,7,'#e0a062','#c98343','#a5673a')},
+  ballons(c){shadow(c,.5,.5,16);const[p,q]=P(.5,.5);box(c,.36,.36,.28,.28,0,9,'#ff9fc0','#ff6f91','#d94f70');for(const[a,b,f]of[[-17,-46,'#ff5f7e'],[16,-48,'#3d9ed1'],[-7,-64,'#ffc93c'],[9,-66,'#8a5fd0'],[0,-42,'#5fb536']]){curve(c,[p,q-9,p+a*.4,q-24,p+a,q+b+11],'#7c4724',1.200);ell(c,p+a,q+b,10,12.500,f);ell(c,p+a-3.500,q+b-4.500,2.800,4,'#ffffff90')}},
+  balance(c){shadow(c,.5,.5,30);const L=(a,b,d,e,f,w)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.stroke()},[a,b]=P(.12,.5),[d,e]=P(.88,.5);for(const[x,y]of[[a,b],[d,e]]){L(x-9,y+3,x,y-44,'#a5673a',5);L(x+9,y-3,x,y-44,'#c98343',5)}L(a,b-44,d,e-44,'#e0a062',6);const[m,n]=P(.5,.5);L(m-8,n-46,m-9,n-13,'#7c4724',1.800);L(m+8,n-42,m+7,n-7,'#7c4724',1.800);poly(c,[[m-13,n-14],[m-5,n-18],[m+11,n-9],[m+3,n-5]],'#f4553f','#b5302a',1.500)},
+  trampo(c){shadow(c,.5,.5,36);const[p,q]=P(.5,.5);for(const[a,b]of[[-26,0],[26,0],[0,12],[0,-10]]){c.fillStyle='#5c6a76';c.fillRect(p+a-2,q+b-14,4,14)}ell(c,p,q-13,36,18,'#2a77a3');ell(c,p,q-16,36,18,'#3d9ed1');ell(c,p,q-16,28,13,'#3a3f55');starShape(c,p,q-16,9,'#ffc93c')},
+  arche(c){shadow(c,.5,.5,30);const[a,b]=P(.1,.5),[d,e]=P(.9,.5);c.beginPath();c.moveTo(a,b);c.bezierCurveTo(a,b-66,d,e-66,d,e);c.strokeStyle='#3f8f3a';c.lineWidth=10;c.lineCap='round';c.stroke();const F=['#ff6f91','#fff','#ffd24a','#a779e8'];for(let i=0;i<=12;i++){const t=i/12,u=1-t,x=u*u*u*a+3*u*u*t*a+3*u*t*t*d+t*t*t*d,y=u*u*u*b+3*u*u*t*(b-66)+3*u*t*t*(e-66)+t*t*t*e;for(let k=0;k<5;k++)ell(c,x+Math.cos(k*1.257)*3.600,y+Math.sin(k*1.257)*3.600,2.700,2.700,F[i%4]);ell(c,x,y,2,2,'#ffb03a')}},
+  moulin(c){shadow(c,.5,.5,26);const[p,q]=P(.5,.5);poly(c,[[p-19,q],[p+19,q],[p+12,q-42],[p-12,q-42]],'#fff3dc','#d8bd90',1.500);poly(c,[[p+3,q],[p+19,q],[p+12,q-42],[p+3,q-42]],'#e6cfa4');poly(c,[[p-16,q-40],[p+16,q-40],[p,q-62]],'#f4553f','#b5302a',1.500);c.fillStyle='#7c4724';rrect(c,p-5,q-15,10,15,4);c.fill();for(let i=0;i<4;i++){c.save();c.translate(p,q-40);c.rotate(.5+i*1.571);c.fillStyle='#a5673a';c.fillRect(-1.500,-31,3,31);poly(c,[[1,-30],[11,-29],[9,-8],[1,-8]],'#fff','#c9ad80',1.200);c.restore()}ell(c,p,q-40,4,4,'#ffc93c')},
   sapinoel(c){shadow(c,.5,.5,28);const[p,q]=P(.5,.5);c.fillStyle='#8a5a34';c.fillRect(p-5,q-14,10,14);for(const[w,b,h]of[[30,-10,34],[24,-30,30],[17,-48,28]]){poly(c,[[p-w,q+b],[p+w,q+b],[p,q+b-h]],'#23713d','#23713d',5);poly(c,[[p-w,q+b],[p,q+b],[p,q+b-h]],'#3b9552','#3b9552',4)}for(const[a,b,f]of[[-18,-14,'#ffc93c'],[2,-16,'#e8364f'],[18,-15,'#5fc3f0'],[-12,-34,'#e8364f'],[10,-36,'#ffc93c'],[-2,-52,'#5fc3f0'],[8,-58,'#e8364f']])ell(c,p+a,q+b,3.800,3.800,f);ell(c,p,q-78,6,6,'#ffd65a')},
   cadeaux(c){shadow(c,.5,.5,30);const g=(x,y,w,z,h,a)=>{box(c,x,y,w,w,z,h,...a);const k=x+w*.42;fl(c,k,k+w*.16,y+w,z,z+h,'#ffe48e')};g(.12,.3,.36,0,18,['#ff7f8f','#e8364f','#b52338']);g(.5,.42,.38,0,22,['#7fd0ff','#3d9ed1','#2a77a3']);g(.35,.2,.3,20,14,['#a5e08a','#5fb536','#3f8521']);const[p,q]=P(.5,.35,36);ell(c,p-5,q-2,5,3,'#ffc93c',.4);ell(c,p+5,q-2,5,3,'#ffc93c',-.4)},
   nid(c){shadow(c,.5,.5,30);const[p,q]=P(.5,.5);ell(c,p,q-3,30,15,'#a8763f');ell(c,p,q-8,27,12,'#7c5428');for(const[a,b,f,g]of[[-12,-14,'#ff9fc0','#fff'],[1,-18,'#8fd6f2','#ffe05a'],[13,-14,'#ffd65a','#ff7f8a'],[-4,-10,'#b9e58a','#fff']]){ell(c,p+a,q+b,8,10.500,f);c.fillStyle=g;c.fillRect(p+a-7,q+b-1.500,14,3)}for(let i=0;i<12;i++)curve(c,[p-28+i*5,q-3,p-24+i*4.500,q+5,p-18+i*4,q+6],i%2?'#d9a860':'#c08a45',3)},
@@ -2616,7 +2642,7 @@ function openFamily(){
 const exportCode=()=>JSON.stringify(S);
 const importCode=t=>{try{return normalize(JSON.parse(t))}catch(e){return null}};
 function openSave(){
-  save();openModal('Sauvegarde',`<p class="center">Ta partie s'enregistre toute seule dans ce navigateur.${storageOK?'':' <b>Attention : ce navigateur bloque la sauvegarde, exporte ta partie.</b>'}</p><div class="box"><h3>Exporter</h3><p>Pour continuer sur un autre appareil ou garder une copie.</p><p>Dernière copie : ${new Date(S.ex).toLocaleDateString('fr-FR')}</p><div class="row" style="margin-top:8px">${navigator.canShare?`<button class="btn coral" data-act="send-save">${ic('share')}Envoyer ma copie</button>`:''}<button class="btn" data-act="download">Télécharger le fichier JSON</button><button class="btn plain" data-act="copy">Copier le texte</button></div></div><div class="box"><h3>Importer</h3><p>La partie importée remplace celle du profil « ${esc(S.name)} ».</p><input type="file" id="file" accept=".json,application/json" aria-label="Fichier de sauvegarde" style="margin:8px 0;max-width:100%"><textarea id="code" spellcheck="false" placeholder="Ou colle ici le texte copié" aria-label="Texte de sauvegarde"></textarea><button class="btn plain" data-act="import" style="margin-top:8px">Importer</button></div>`,{kind:'save',w:'600px'});
+  save();openModal('Sauvegarde',`<p class="center">Ta partie s'enregistre toute seule dans ce navigateur.${storageOK?'':' <b>Attention : ce navigateur bloque la sauvegarde, exporte ta partie.</b>'}</p>${saveTop()}<div class="box"><h3>Exporter</h3><p>Pour continuer sur un autre appareil ou garder une copie.</p><p>Dernière copie : ${new Date(S.ex).toLocaleDateString('fr-FR')}</p><div class="row" style="margin-top:8px">${navigator.canShare?`<button class="btn coral" data-act="send-save">${ic('share')}Envoyer ma copie</button>`:''}<button class="btn" data-act="download">Télécharger le fichier JSON</button><button class="btn plain" data-act="copy">Copier le texte</button></div></div><div class="box"><h3>Importer</h3><p>La partie importée remplace celle du profil « ${esc(S.name)} ».</p><input type="file" id="file" accept=".json,application/json" aria-label="Fichier de sauvegarde" style="margin:8px 0;max-width:100%"><textarea id="code" spellcheck="false" placeholder="Ou colle ici le texte copié" aria-label="Texte de sauvegarde"></textarea><button class="btn plain" data-act="import" style="margin-top:8px">Importer</button></div>`,{kind:'save',w:'600px'});
   $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f&&f.size<2e6){$('code').value=await f.text();ACT.import()}});
 }
 function openHelp(){
@@ -2879,18 +2905,18 @@ const ACT={
   async 'send-save'(){save();const f=saveFile();if(await shareFile(f,'Ma partie Zooland')){S.ex=Date.now();save();openSave()}},
   download(){save();S.ex=Date.now();const u=URL.createObjectURL(new Blob([exportCode()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=saveName()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);toast('Si rien ne se télécharge, utilise « Copier le texte ».')},
   import(){const s=importCode($('code').value);if(!s){toast("Cette sauvegarde n'est pas valide.");sfx.no();return}const i=slot;ask('Remplacer la partie ?',`La partie « ${S.name} » sera remplacée par « ${s.name} ». L'ancienne sera perdue.`,'Remplacer',()=>{closeModal();store.set('slot'+i,JSON.stringify(s));play(i);toast('Partie restaurée !',1)})},
-  quit(){save();closeModal();showTitle()},
+  quit(){sync();save();closeModal();showTitle()},
   play(i){play(+i)},
   create(i){newSlot=+i;avatar='renard';openModal('Nouveau Zooland',createHTML,{kind:'create',w:'520px'});$('sname').addEventListener('keydown',e=>{if(e.key==='Enter')ACT['create-ok']()})},
   avatar(k){const v=$('sname').value;avatar=k;sfx.cry(k);for(const b of document.querySelectorAll('.avs button'))b.classList.toggle('on',b.dataset.a===k);$('sname').value=v},
   'create-ok'(){const n0=newAge,n=$('sname').value.trim().slice(0,20)||'Mon sanctuaire';store.set('slot'+newSlot,JSON.stringify(Object.assign(newState(n,avatar),{age:n0})));if(!n0)setOpt('voix',1);closeModal();play(newSlot);openModal('Bienvenue !',`<div class="center"><img src="${animalURL(avatar)}" alt="" width="120" height="120"><p>Des animaux ont besoin de toi ! Suis la main : elle te montre comment ouvrir ton sanctuaire et sauver ton premier animal.</p><button class="btn coral" data-act="close">C'est parti !</button></div>`,{w:'480px'})},
   bio(z){if(S.bio.includes(z)||!bioDone(z))return;S.bio.push(z);S.inv.trophee=(S.inv.trophee||0)+1;const g=gain('gold',bioGold(z));gain('hearts',15);sfx.fanfare();toast(`Biome ${BIO[z]} complété : +${fmt(g)} or, +15 cœurs et un trophée à poser !`,1);save();openAlbum()},
-  erase(i){const s=readSlot(+i);ask('Effacer cette partie ?',`« ${s?s.name:'Ce sanctuaire'} » sera supprimé pour toujours, avec tous ses animaux.`,'Effacer',()=>{store.del('slot'+i);store.del('bak'+i);closeModal();showTitle()})}
+  erase(i){const s=readSlot(+i);ask('Effacer cette partie ?',`« ${s?s.name:'Ce sanctuaire'} » sera supprimé pour toujours, avec tous ses animaux.${SERVEUR&&s?.cle?' Sa copie en ligne reste : pour la retrouver plus tard, note d’abord sa clé (Menu, Sauvegarde).':''}`,'Effacer',()=>{store.del('slot'+i);store.del('bak'+i);closeModal();showTitle()})}
 };
 let newSlot=0,avatar='renard',newAge=2;
 const ageHTML=(v,act)=>`<div class="choices">${AGES.map((a,i)=>`<button class="btn ${v===i?'coral':'plain'}" data-act="${act}" data-a="${i}">${a.n}</button>`).join('')}</div>`;
-const createHTML=`<div class="center"><label for="sname">Nom de ton parc</label><input type="text" id="sname" maxlength="20" placeholder="Le refuge de Léa"><p>Choisis ta mascotte</p><div class="avs">${['renard','panda','pingouin','lapin','tortue','lion'].map((k,i)=>`<button data-act="avatar" data-a="${k}" class="${i?'':'on'}" aria-label="${AN[k].n}"><img src="${animalURL(k)}" alt=""></button>`).join('')}</div><p>Qui joue ? Les mini-jeux s'adaptent.</p><div id="ages">${ageHTML(2,'n-age')}</div><button class="btn coral" data-act="create-ok">Créer mon Zooland</button></div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!['answer','avatar','lane','mute','n-age'].includes(b.dataset.act))sfx.click();ACT[b.dataset.act]?.(b.dataset.a)}else if(e.target===$('modal')&&['info','album','missions','family','save','animal','kitchen','workshop','garage','vip','skins','menu','gift','fete','opts','snap','infos','toys','etoiles','defis','legendes','amis','tutoinst'].includes(modalKind))closeModal()});
+const createHTML=`<div class="center"><label for="sname">Nom de ton parc</label><input type="text" id="sname" maxlength="20" placeholder="Le refuge de Léa"><p>Choisis ta mascotte</p><div class="avs">${['renard','panda','pingouin','lapin','tortue','lion'].map((k,i)=>`<button data-act="avatar" data-a="${k}" class="${i?'':'on'}" aria-label="${AN[k].n}"><img src="${animalURL(k)}" alt=""></button>`).join('')}</div><p>Qui joue ? Les mini-jeux s'adaptent.</p><div id="ages">${ageHTML(2,'n-age')}</div>${SERVEUR?'<button class="btn plain" data-act="have-key">J\'ai déjà un parc</button> ':''}<button class="btn coral" data-act="create-ok">Créer mon Zooland</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!['answer','avatar','lane','mute','n-age','mc','qa'].includes(b.dataset.act))sfx.click();ACT[b.dataset.act]?.(b.dataset.a)}else if(e.target===$('modal')&&['info','album','missions','family','save','animal','kitchen','workshop','garage','vip','skins','menu','gift','fete','opts','snap','infos','toys','etoiles','defis','legendes','amis','tutoinst','jeux','trophees'].includes(modalKind))closeModal()});
 
 /* =====================================================================
    MENU, CADEAU DU JOUR, FÊTES, PHOTO, VISITES EN FAMILLE, RÉGLAGES
@@ -2915,7 +2941,7 @@ function installBoot(){
   if(!standalone())$('install').classList.remove('hide');
   if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-const menuTiles=()=>[['gift','gift','Cadeau du jour',giftReady()],['etoiles','star','Mes étoiles',starNow()>S.et],['defis','ok','Défis de la semaine',weekReady()],['legendes','book','Légendes',legReady()],['amis','fam','Mes amis'],['fete','heart','Fête',(()=>{const f=feteNow();return!!f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k))})()],['photo','photo','Photo'],['family','paw','Famille'],['savegame','save','Sauvegarde'],['opts','gear','Réglages'],['help','help','Aide'],['install','down','Installer le jeu']].filter(t=>t[0]!=='install'||!standalone());
+const menuTiles=()=>[['gift','gift','Cadeau du jour',giftReady()],['etoiles','star','Mes étoiles',starNow()>S.et],['defis','ok','Défis de la semaine',weekReady()],['legendes','book','Légendes',legReady()],['jeux','jouet','Salle de jeux'],['trophees','star','Trophées',troPret()],['amis','fam','Mes amis'],['fete','heart','Fête',(()=>{const f=feteNow();return!!f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k))})()],['photo','photo','Photo'],['family','paw','Famille'],['savegame','save','Sauvegarde'],['opts','gear','Réglages'],['help','help','Aide'],['install','down','Installer le jeu']].filter(t=>t[0]!=='install'||!standalone());
 
 /* ---------- Cadeau du jour ---------- */
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -2969,7 +2995,7 @@ function parkState(d){
   return normalize({v:d.c?3:2,et:d.s,name:d.n,av:d.v,th:d.t,own:[d.t],b:d.b.slice(0,300).map(row).map(b=>({id:b[0],t:b[1],x:b[2],y:b[3],l:b[4],sk:b[5],f:b[6],j:b[7]})),a:d.a.slice(0,200).map(row).map(a=>({id:a[0],sp:a[1],ra:a[2],n:a[3],e:a[4],cos:a[5],ne:a[6]?Date.now():0,h:1})),q:[],st:{}});
 }
 /* v.c = code du parc : il permet de garder l'ami dans sa liste et de le mettre à jour */
-function visitBar(known){put($('visit'),`<b>Parc de ${esc(S.name)}</b><span>Niveau ${hqL(S)} · ${S.a.length} ${S.a.length>1?'animaux':'animal'}</span>${visit.c&&!known?`<button class="btn coral" data-act="ami-add">${ic('fam')}Ajouter à mes amis</button>`:''}<button class="btn sea" data-act="gift-send">${ic('gift')}Offrir un cadeau</button><button class="btn plain" data-act="visit-end">Rentrer</button>`)}
+function visitBar(known){put($('visit'),`<b>Parc de ${esc(S.name)}</b><span>Niveau ${hqL(S)} · ${S.a.length} ${S.a.length>1?'animaux':'animal'}</span>${visit.c&&!known?`<button class="btn coral" data-act="ami-add">${ic('fam')}Ajouter à mes amis</button>`:''}${visit.c&&SERVEUR&&(readSlot(visit.back>=0?visit.back:0)?.cle)?`<button class="btn coral" data-act="ami-coeur">${ic('heart')}Laisser un cœur</button>`:''}<button class="btn sea" data-act="gift-send">${ic('gift')}Offrir un cadeau</button><button class="btn plain" data-act="visit-end">Rentrer</button>`)}
 function startVisit(s,back=-1,from={}){
   if(!s){toast("Ce lien de visite n'est pas lisible.");return}
   save();closeModal();slot=-1;resetView();S=s;for(const b of S.b){b.fed=Date.now()+1e10;b.cl=Date.now()+1e10}visit={back,name:s.name,d:from.d,c:from.c};groundCv=paintGround();rebuildOcc();homeCam();
@@ -2982,6 +3008,9 @@ async function shareLink(url,text){
   openModal('Ton lien',`<div class="center"><p>${esc(text)}</p><textarea id="lnk" readonly aria-label="Lien à envoyer">${esc(url)}</textarea><button class="btn coral" data-act="copy-link">Copier le lien</button></div>`,{w:'520px'});return true;
 }
 async function readLink(){
+  const r=/^#r=([A-HJ-NP-Z2-9]{16})$/.exec(location.hash);
+  if(r&&SERVEUR){history.replaceState(null,'',location.pathname+location.search);const i=[0,1,2,3].find(k=>readSlot(k)?.cle===r[1])??[0,1,2,3].find(k=>!store.get('slot'+k));
+    if(i==null)toast('Les 4 emplacements sont pris. Libère une place, puis rouvre le lien.');else ask('Retrouver ton parc ici ?','Ta partie en ligne va arriver sur cet appareil.','Oui',()=>reprendre(r[1],i));return}
   const m=/^#([vg])=([zj][\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
   try{const d=await unpack(m[2]);if(m[1]==='v'){startVisit(parkState(d),slot>=0?slot:-1,typeof d.c==='string'&&/^[A-Z2-9]{8}$/.test(d.c)?{d:m[2],c:d.c}:{});return}
     if(typeof d.i!=='string'||!/^[\w-]{6,40}$/.test(d.i))throw 0;pendGift={i:d.i,f:String(d.f||'Un ami').slice(0,20)};giftFor();
@@ -2996,7 +3025,7 @@ function giftFor(){
 const optsHTML=()=>`<div class="opts">${[['mute','Sons du jeu',!muted],['o-mus','Musique',opt.mus],['o-amb',"Bruits de la nature",opt.amb],['o-voix','Voix qui lit les consignes',opt.voix],['o-vib','Vibrations',opt.vib],['o-gau','Mode gaucher',opt.gau]].map(([a,n,on])=>`<button class="btn ${on?'':'plain'}" id="op-${a}" data-act="${a}">${ic(on?'ok':'x')}${n} : ${on?'oui':'non'}</button>`).join('')}</div><div class="box"><h3>Taille du texte</h3><div class="choices">${['Normale','Grande','Très grande'].map((n,i)=>`<button class="btn ${opt.txt===i?'coral':'plain'}" data-act="o-txt" data-a="${i}">${n}</button>`).join('')}</div></div><div class="box"><h3>Difficulté des mini-jeux</h3>${ageHTML(S.age,'o-age')}</div><p class="center small" style="margin-top:12px">La musique change selon l'enclos que tu regardes. Les vibrations ne marchent pas sur iPhone.</p>`;
 
 Object.assign(ACT,{
-  menu(){openModal('Menu',()=>`<div class="tiles">${menuTiles().map(([a,i,n,d])=>`<button class="tile" data-act="${a}">${bigIc(i)}${n}${d?'<span class="dot">!</span>':''}</button>`).join('')}</div>`,{kind:'menu',w:'640px'})},
+  menu(){openModal('Menu',()=>`<div class="tiles">${menuTiles().map(([a,i,n,d])=>`<button class="tile" data-act="${a}">${bigIc(i)}${n}${d?'<span class="dot">!</span>':''}</button>`).join('')}</div>`,{kind:'menu',w:'760px'})},
   gift(){openModal('Cadeau du jour',giftHTML,{kind:'gift',w:'760px'})},
   'gift-ok'(){if(!giftReady())return;const g=GIFTS[S.gd.n%7];S.gd={n:S.gd.n+1,d:today()};if(g.gold)gain('gold',goldCap()*g.gold);if(g.food)gain('food',foodCap()*g.food);if(g.hearts)gain('hearts',g.hearts);if(g.tr)for(const k in S.tr)S.tr[k]+=g.tr;sfx.fanfare();toast('Merci pour ta visite ! Cadeau reçu.',1);save();refresh()},
   fete(){openModal(feteNow()?.n||'Les fêtes de Zooland',feteHTML,{kind:'fete',w:'600px'})},
@@ -3029,7 +3058,7 @@ const mute0=ACT.mute;ACT.mute=()=>{mute0();if(muted)AC?.suspend?.().catch(()=>{}
    ===================================================================== */
 const barHTML=(v,m)=>`<div class="bar"><i style="width:${clamp(v/m,0,1)*100}%"></i><span>${fmt(Math.min(v,m))} / ${fmt(m)}</span></div>`;
 /* Le point rouge du Menu : quelque chose à récupérer */
-const menuNews=()=>{const f=feteNow();return!!(f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k)))||starNow()>S.et||weekReady()||legReady()};
+const menuNews=()=>{const f=feteNow();return!!(f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k)))||starNow()>S.et||weekReady()||legReady()||troPret()};
 let toyId=0;
 function toysHTML(){
   const b=byId(toyId);if(!b)return'';const l=inside(b);
@@ -3062,9 +3091,10 @@ function legendesHTML(){
 /* ---------- Amis : leur parc est gardé dans la liste, il s'ouvre même sans connexion ---------- */
 const dayAgo=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?"aujourd'hui":d<2?'hier':`il y a ${d} jours`};
 function amisHTML(){
-  return`<div class="box row"><p style="flex:1 1 260px"><b>Pour devenir amis</b>, envoyez-vous le lien de vos parcs. Ouvre le lien reçu, puis touche « Ajouter à mes amis ».</p><button class="btn coral" data-act="invite">${ic('share')}Envoyer mon parc</button></div>
-  ${S.ami.map((f,i)=>`<div class="an"><img src="${animalURL(f.v)}" alt=""><div><b>${esc(f.n)}</b> <span class="lvl">niv. ${f.l}</span><p>${f.k} ${f.k>1?'animaux':'animal'} · ${f.et} ${f.et>1?'étoiles':'étoile'} · parc reçu ${dayAgo(f.at)}</p></div><div class="row"><button class="btn sea" data-act="ami-go" data-a="${i}">Visiter</button><button class="btn plain" data-act="ami-del" data-a="${i}">Retirer</button></div></div>`).join('')||'<p class="center" style="margin-top:12px">Ta liste est vide pour le moment. Tu peux y mettre 12 amis.</p>'}
-  <p class="center small" style="margin-top:12px">Tu vois le parc de ton ami comme il était quand il a envoyé son lien. Un nouveau lien le met à jour.</p>`;
+  const top=amisTop();
+  return`${top||''}<div class="box row"><p style="flex:1 1 260px"><b>${top?'Sans code':'Pour devenir amis'}</b>, envoyez-vous le lien de vos parcs. Ouvre le lien reçu, puis touche « Ajouter à mes amis ».</p><button class="btn coral" data-act="invite">${ic('share')}Envoyer mon parc</button></div>
+  ${S.ami.map((f,i)=>`<div class="an"><img src="${animalURL(f.v)}" alt=""><div><b>${esc(f.n)}</b> <span class="lvl">niv. ${f.l}</span><p>${f.k} ${f.k>1?'animaux':'animal'} · ${f.et} ${f.et>1?'étoiles':'étoile'} · parc reçu ${dayAgo(f.at)}</p></div><div class="row">${enLigne()?`<button class="btn ${f.ho===today()?'off':'coral'}" data-act="ami-coeur" data-a="${f.c}" aria-label="Laisser un cœur">${ic('heart')}</button>`:''}<button class="btn sea" data-act="ami-go" data-a="${i}">Visiter</button><button class="btn plain" data-act="ami-del" data-a="${i}">Retirer</button></div></div>`).join('')||'<p class="center" style="margin-top:12px">Ta liste est vide pour le moment. Tu peux y mettre 12 amis.</p>'}
+  <p class="center small" style="margin-top:12px">${top?'Le parc d’un ami qui joue en ligne se met à jour tout seul. Les autres se mettent à jour avec un nouveau lien.':'Tu vois le parc de ton ami comme il était quand il a envoyé son lien. Un nouveau lien le met à jour.'}</p>`;
 }
 /* ---------- Installer : quatre images par téléphone ---------- */
 let instOS=isIOS?'ios':'and';
@@ -3099,11 +3129,12 @@ Object.assign(ACT,{
   'leg-build'(){tab='enc';closeModal();ACT.build()},
   'leg-in'(k){if((S.leg[k]||0)!==3||!S.b.some(b=>b.t==='legende'&&b.l&&inside(b).length<slots(b)))return;S.leg[k]=4;const a=newA(S.nid++,k,0,{h:1,n:freshName()});S.a.push(a);S.al[k]=[1];closeModal();sel=null;settle(a);save();sfx.fanfare();refresh();
     openModal('Une légende est arrivée !',`<div class="center"><img src="${animalURL(k)}" alt="" width="190" height="190"><p><b>${AN[k].n}</b> s'installe dans le Jardin des légendes.</p><p>${AN[k].fact}</p><button class="btn coral" data-act="close">Bienvenue !</button></div>`,{w:'500px'})},
-  amis(){openModal('Mes amis',amisHTML,{kind:'amis',w:'640px'})},
-  async 'ami-go'(i){const f=S.ami[+i];if(!f)return;const back=slot;try{const d=await unpack(f.d);startVisit(parkState(d),back,{d:f.d,c:f.c})}catch(e){toast("Ce parc n'est plus lisible. Demande un nouveau lien.")}},
+  amis(){openModal('Mes amis',amisHTML,{kind:'amis',w:'640px'});amisFrais()},
+  async 'ami-go'(i){let f=S.ami[+i];if(!f)return;const back=slot,me=S;if(enLigne()){const r=await api('voir',{codes:[f.c]});if(S!==me)return;if(r.ok&&r.amis[0]){f=amiNet(r.amis[0],f);const k=me.ami.findIndex(x=>x.c===f.c);if(k>=0)me.ami[k]=f}}
+    try{const d=await unpack(f.d);startVisit(parkState(d),back,{d:f.d,c:f.c})}catch(e){toast("Ce parc n'est plus lisible. Demande un nouveau lien.")}},
   'ami-del'(i){const f=S.ami[+i];if(f)ask('Retirer cet ami ?',`${f.n} ne sera plus dans ta liste. Tu pourras l'ajouter à nouveau avec son lien.`,'Retirer',()=>{S.ami=S.ami.filter(x=>x!==f);save();ACT.amis()})},
   'ami-add'(){const v=visit;if(!v?.c)return;const i=v.back>=0?v.back:+(store.get('last')??-1),me=i>=0?readSlot(i):null;if(!me){toast('Crée d’abord ton Zooland, puis ouvre à nouveau le lien.');return}
-    if(me.code===v.c){toast("C'est ton propre parc !");return}const o=me.ami.findIndex(f=>f.c===v.c),f={c:v.c,n:S.name,v:S.av,l:hqL(S),k:S.a.length,et:S.et,at:Date.now(),d:v.d};if(o>=0)me.ami[o]=f;else if(me.ami.length>=12){toast('Ta liste est pleine : 12 amis au plus.');return}else me.ami.push(f);
+    if(me.code===v.c){toast("C'est ton propre parc !");return}const o=me.ami.findIndex(f=>f.c===v.c),f={c:v.c,n:S.name,v:S.av,l:hqL(S),k:S.a.length,et:S.et,at:Date.now(),d:v.d,ho:me.ami[o]?.ho||''};if(o>=0)me.ami[o]=f;else if(me.ami.length>=12){toast('Ta liste est pleine : 12 amis au plus.');return}else me.ami.push(f);
     store.set('slot'+i,JSON.stringify(me));sfx.fanfare();toast(o>=0?`Le parc de ${S.name} est à jour dans ta liste.`:`${S.name} est dans tes amis ! Retrouve-le dans Menu, Amis.`,1);visitBar(true)},
   'inst-os'(k){instOS=k;refreshInst()},async 'inst-now'(){const e=installEv;if(!e)return;installEv=null;$('install').classList.add('hide');closeModal();e.prompt()},
   install(){openModal("Zooland sur l'écran d'accueil",instHTML(),{kind:'tutoinst',w:'760px'})},
@@ -3111,6 +3142,173 @@ Object.assign(ACT,{
   'o-amb'(){setOpt('amb',opt.amb?0:1);refresh()},'o-voix'(){setOpt('voix',opt.voix?0:1);if(opt.voix)say('Bonjour ! Je te lirai les consignes.');else SAY?.cancel();refresh()},'o-gau'(){setOpt('gau',opt.gau?0:1);applyOpt();refresh()},'o-txt'(i){setOpt('txt',+i);applyOpt();refresh()}
 });
 function refreshInst(){last.delete($('mbody'));put($('mbody'),instHTML())}
+
+/* =====================================================================
+   EN LIGNE : code d'ami et même partie sur plusieurs appareils
+   Rien n'est envoyé tant que le joueur n'a pas activé la fonction.
+   ===================================================================== */
+const enLigne=()=>!!SERVEUR&&!!S?.cle;
+const appId=()=>{let a=store.get('app');if(!a){a=newCode(12);store.set('app',a)}return a};
+const joli=c=>c.replace(/(.{4})(?=.)/g,'$1-'),brut=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+let syncBusy=false,syncAt=0,choix=null,hideAt=0;
+async function api(op,d,keep=false){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
+  try{const r=await fetch(SERVEUR,{method:'POST',body:JSON.stringify({op,...d}),headers:{'content-type':'text/plain'},keepalive:keep,signal:c.signal});return await r.json()}
+  catch(e){return{ok:0,raison:'reseau'}}finally{clearTimeout(t)}
+}
+const PANNE={reseau:'Pas de connexion pour le moment. Réessaie plus tard.',trop:'Trop d’essais. Attends un peu.',inconnu:'Ce code n’existe pas. Vérifie chaque lettre.',cle:'Cette clé n’est pas la bonne. Vérifie chaque lettre.'};
+const panne=r=>{toast(PANNE[r.raison]||'Le serveur ne répond pas. Réessaie plus tard.');sfx.no()};
+/* Écrit dans le profil, qu'il soit encore ouvert ou non */
+function patch(i,s,f){if(S===s&&slot===i){f(S);save()}else{const o=readSlot(i);if(o&&o.cle===s.cle){f(o);store.set('slot'+i,JSON.stringify(o))}}}
+async function sync(keep=false){
+  if(!enLigne()||slot<0||visit||syncBusy||choix)return false;
+  syncBusy=true;save();const s=S,i=slot,vu=s.last,infos={cle:s.cle,code:s.code,rev:s.rv,app:appId(),vu,coeur:s.hc,nom:s.name,avatar:s.av,niveau:hqL(s),animaux:s.a.length,etoiles:s.et};
+  try{
+    const o={...s,ami:s.ami.map(f=>({...f,d:''}))};delete o.cle;
+    const[parc,partie]=await Promise.all([pack(parkData(s)),pack(o)]);let r=await api('garder',{...infos,parc,partie},keep&&parc.length+partie.length<6e4);
+    for(let n=0;r.raison==='code pris'&&n<4;n++){infos.code=newCode();s.code=infos.code;r=await api('garder',{...infos,parc:await pack(parkData(s)),partie})}
+    if(r.absent){patch(i,s,x=>{x.cle='';x.rv=0});toast('Ta copie en ligne a été effacée depuis un autre appareil.');return false}
+    if(r.autre){await autreVersion(i,s,r);return false}
+    if(!r.ok)return false;
+    syncAt=Date.now();patch(i,s,x=>{x.rv=r.rev;x.code=r.code;recoit(x,r.coeurs)});return true;
+  }catch(e){return false}finally{syncBusy=false}
+}
+/* Cœurs laissés par les amis */
+function recoit(x,l){
+  l=(l||[]).filter(c=>c.id>x.hc);if(!l.length)return;x.hc=Math.max(...l.map(c=>c.id));const n=Math.min(30,l.length*3);x.hearts+=n;
+  if(x===S){const noms=[...new Set(l.map(c=>String(c.nom).slice(0,20)))];sfx.heart();toast(`${noms.slice(0,3).join(', ')}${noms.length>3?'...':''} ${noms.length>1?'ont':'a'} aimé ton parc : +${n} cœurs !`,1);refresh()}
+}
+async function adopte(i,a,cle,code){
+  let o=null;try{o=normalize(await unpack(a.partie))}catch(e){}
+  if(!o){toast('Cette copie en ligne ne peut pas être lue.');return false}
+  const old=readSlot(i);o.cle=cle;o.code=code;o.rv=a.rev;for(const f of o.ami)f.d=old?.ami.find(x=>x.c===f.c)?.d||f.d;
+  store.set('slot'+i,JSON.stringify(o));return true;
+}
+async function autreVersion(i,s,r){
+  if(r.propre){if(await adopte(i,r.autre,s.cle,s.code)&&slot===i&&S===s){slot=-1;closeModal();play(i);toast('Ton parc arrive de ton autre appareil !',1)}return}
+  if(slot!==i||S!==s||modalKind)return;   // on redemandera au prochain passage
+  choix={i,s,a:r.autre};const carte=(t,l,k,d,act)=>`<div class="sp" style="cursor:default"><b>${t}</b><p>Niveau ${l}<br>${k} ${k>1?'animaux':'animal'}<br><small>${new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</small></p><button class="btn coral" data-act="${act}">Garder celui-ci</button></div>`;
+  openModal('Deux versions de ton parc',`<div class="center"><p>Tu as joué sur deux appareils. Lequel veux-tu garder ? L'autre version sera remplacée.</p><div class="grid" style="grid-template-columns:1fr 1fr">${carte('Sur cet appareil',hqL(s),s.a.length,s.last,'sync-ici')}${carte('Sur l’autre appareil',+r.autre.niveau,+r.autre.animaux,+r.autre.maj,'sync-autre')}</div></div>`,{kind:'choix',w:'560px',onClose(){choix=null}});
+}
+/* À l'ouverture d'un parc : regarde si un autre appareil est allé plus loin */
+async function enLigneOuvre(vu){
+  if(!SERVEUR||slot<0||!S.cle)return;const s=S,i=slot;
+  for(let k=0;k<SLOTS;k++)if(k!==i&&readSlot(k)?.cle===s.cle){s.cle='';s.rv=0;s.code=newCode();save();return}   // partie copiée dans un autre profil
+  if(syncBusy)return;syncBusy=true;let r;try{r=await api('etat',{cle:s.cle,rev:s.rv,app:appId(),vu,coeur:s.hc})}finally{syncBusy=false}
+  if(S!==s)return;if(r.absent&&s.rv>0){s.cle='';s.rv=0;save();return}
+  if(r.autre){await autreVersion(i,s,r);return}
+  if(r.ok&&!r.absent){recoit(s,r.coeurs);save()}sync();
+}
+/* ---------- Amis ---------- */
+const amiNet=(j,f={})=>({c:j.code,n:String(j.nom).slice(0,20),v:Object.hasOwn(AN,j.avatar)?j.avatar:'renard',l:clamp(+j.niveau||1,1,10),k:clamp(+j.animaux||0,0,999),et:clamp(+j.etoiles||0,0,5),at:+j.maj||Date.now(),d:/^[zj][\w-]{1,30000}$/.test(j.parc)?j.parc:'',ho:f.ho||''});
+let amisAt=0;
+async function amisFrais(){
+  if(!enLigne()||!S.ami.length||Date.now()-amisAt<2e4)return;amisAt=Date.now();const s=S,r=await api('voir',{codes:s.ami.map(f=>f.c)});if(!r.ok||S!==s)return;
+  for(const j of r.amis){const k=s.ami.findIndex(f=>f.c===j.code);if(k>=0&&j.maj>s.ami[k].at)s.ami[k]=amiNet(j,s.ami[k])}save();refresh();
+}
+const amisTop=()=>!SERVEUR?null:enLigne()?`<div class="box row"><div style="flex:1 1 210px"><small>Mon code d'ami</small><br><b class="code">${joli(S.code)}</b></div><button class="btn coral" data-act="code-share">${ic('share')}Envoyer mon code</button></div>
+  <div class="box row"><label for="acode" style="flex:1 1 140px"><b>Ajouter un ami</b></label><input type="text" id="acode" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" style="flex:1 1 150px;width:auto"><button class="btn" data-act="ami-code">Ajouter</button></div>`
+  :`<div class="box row"><p style="flex:1 1 260px"><b>Reçois ton code d'ami</b> : tes amis le tapent et voient ton parc, toujours à jour. Ta partie marche aussi sur un autre appareil.</p><button class="btn coral" data-act="online">Activer</button></div>`;
+/* ---------- Écran Sauvegarde ---------- */
+let voirCle=false;
+const saveTop=()=>!SERVEUR?'':enLigne()?`<div class="box"><h3>Jouer sur un autre appareil</h3><p>Ta partie est gardée en ligne${syncAt?` (dernière fois à ${new Date(syncAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})})`:''}. Sur l'autre appareil : Nouvelle partie, puis « J'ai déjà un parc », et tape ta clé.</p>${voirCle?`<p class="center"><b class="code">${joli(S.cle)}</b></p>`:''}<p class="small">Cette clé ouvre ta partie : garde-la pour toi. Pour tes amis, c'est le code d'ami.</p><div class="row" style="margin-top:8px">${voirCle?'':'<button class="btn coral" data-act="cle-voir">Voir ma clé</button>'}<button class="btn sea" data-act="cle-share">${ic('share')}Envoyer à mon appareil</button><button class="btn plain" data-act="offline">Tout effacer en ligne</button></div></div>`
+  :`<div class="box row"><p style="flex:1 1 260px"><b>Jouer sur un autre appareil</b> : garde ta partie en ligne et retrouve-la avec une clé.</p><button class="btn coral" data-act="online">Activer</button></div>`;
+async function reprendre(cle,i){
+  const deja=[0,1,2,3].find(k=>readSlot(k)?.cle===cle);if(deja!=null){closeModal();play(deja);return}
+  const r=await api('reprendre',{cle});if(!r.ok){panne({raison:r.raison==='inconnu'?'cle':r.raison});return}
+  if(await adopte(i,r,cle,r.code)){closeModal();play(i);sfx.fanfare();toast('Ton parc est arrivé !',1)}
+}
+Object.assign(ACT,{
+  online(){ask('Activer le jeu en ligne ?',`Demande d'abord à un adulte. Le jeu gardera en ligne le prénom « ${S.name} », ton parc et les prénoms de tes animaux. Tes amis les verront avec ton code. N'utilise jamais ton nom de famille. Tu peux tout effacer quand tu veux.`,'Activer',async()=>{
+    closeModal();if(S.cle)return;S.cle=newCode(16);S.rv=0;const s=S;if(await sync()){sfx.fanfare();if(S===s&&!modalKind){ACT.amis();toast('Voici ton code d’ami !',1)}}else{if(S===s&&!s.rv){s.cle='';save()}panne({raison:'reseau'})}})},
+  offline(){ask('Tout effacer en ligne ?','Ton parc reste sur cet appareil, mais tes amis ne le verront plus et ta clé ne marchera plus.','Effacer',async()=>{const r=await api('effacer',{cle:S.cle});if(!r.ok){panne(r);return}S.cle='';S.rv=0;S.code=newCode();voirCle=false;save();closeModal();toast('C’est effacé en ligne.',1);refresh()})},
+  'code-share'(){shareLink(SITE,`Mon code d'ami dans Zooland : ${joli(S.code)}. Menu, Mes amis, puis tape-le !`)},
+  'cle-voir'(){voirCle=true;openSave()},'cle-share'(){shareLink(SITE+'#r='+S.cle,'Ouvre ce lien sur ton autre appareil pour retrouver ton Zooland. Ne le donne à personne.')},
+  async 'ami-code'(){
+    const c=brut($('acode').value);if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){toast('Un code d’ami a 8 lettres ou chiffres.');sfx.no();return}if(c===S.code){toast('C’est ton propre code !');return}if(S.ami.some(f=>f.c===c)){toast('Cet ami est déjà dans ta liste.');return}
+    if(S.ami.length>=12){toast('Ta liste est pleine : 12 amis au plus.');return}const s=S,r=await api('voir',{codes:[c]});if(S!==s)return;if(!r.ok){panne(r);return}if(!r.amis.length){panne({raison:'inconnu'});return}
+    const f=amiNet(r.amis[0]);s.ami.push(f);save();sfx.fanfare();toast(`${f.n} est dans tes amis !`,1);if(modalKind==='amis')ACT.amis()},
+  async 'ami-coeur'(c){
+    const back=visit?.back??slot,me=back===slot?S:back>=0?readSlot(back):null;c=c||visit?.c;if(!me?.cle||!c)return;const r=await api('coeur',{cle:me.cle,vers:c});if(!r.ok){panne(r.raison==='inconnu'?{raison:'x'}:r);return}
+    const put1=x=>{const f=x.ami.find(f=>f.c===c);if(f)f.ho=today()};if(slot===back&&S){put1(S);save();refresh()}else{put1(me);store.set('slot'+back,JSON.stringify(me))}
+    sfx.heart();toast(r.deja?'Tu as déjà laissé un cœur aujourd’hui. Reviens demain !':'Ton cœur est parti ! Ton ami le verra en jouant.',!r.deja)},
+  'sync-ici'(){const c=choix;if(!c)return;closeModal();choix=null;c.s.rv=c.a.rev;save();sync()},
+  async 'sync-autre'(){const c=choix;if(!c)return;closeModal();choix=null;if(await adopte(c.i,c.a,c.s.cle,c.s.code)){slot=-1;play(c.i);toast('Ton parc arrive de ton autre appareil !',1)}},
+  'have-key'(){openModal("J'ai déjà un parc",`<div class="center"><p>Sur ton autre appareil : Menu, Sauvegarde, « Voir ma clé ». Tape-la ici.</p><input type="text" id="kcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM-2345" aria-label="Clé de sauvegarde"><button class="btn coral" data-act="key-ok" style="margin-top:10px">Retrouver mon parc</button></div>`,{w:'480px'})},
+  'key-ok'(){const c=brut($('kcode').value);if(!/^[A-HJ-NP-Z2-9]{16}$/.test(c)){toast('Une clé a 16 lettres ou chiffres.');sfx.no();return}reprendre(c,newSlot)}
+});
+function enLigneBoot(){
+  setInterval(()=>{if(!document.hidden&&Date.now()-syncAt>85e3)sync()},3e4);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){hideAt=Date.now();sync(true)}else if(Date.now()-hideAt>3e4&&S&&slot>=0)enLigneOuvre(S.last)});
+}
+
+/* =====================================================================
+   SALLE DE JEUX ET TROPHÉES
+   ===================================================================== */
+const JEUX={memo:{n:'Les paires',d:'Retrouve les animaux deux par deux.',i:'paw',u:'coups',best:Math.min},baies:{n:'Pluie de baies',d:'Attrape les baies avec le panier, évite les cailloux.',i:'food',u:'baies',best:Math.max},quiz:{n:'Qui suis-je ?',d:'Devine l’animal à son ombre.',i:'help',u:'bonnes réponses',best:Math.max}};
+const PRIX_JOUR=5;                    // au-delà, on joue pour le plaisir
+const jeuxReste=()=>S.jx.d===today()?Math.max(0,PRIX_JOUR-S.jx.n):PRIX_JOUR;
+let jeu=null;
+const jeuxHTML=()=>`<p class="center">${jeuxReste()?`Encore ${jeuxReste()} ${jeuxReste()>1?'parties':'partie'} avec récompense aujourd'hui.`:"Tu as gagné toutes les récompenses du jour. Tu peux continuer pour battre tes records !"}</p><div class="grid trio">${Object.keys(JEUX).map(k=>{const j=JEUX[k];return`<div class="sp" style="cursor:default;display:flex;flex-direction:column;align-items:center;gap:5px">${bigIc(j.i)}<b>${j.n}</b><small>${j.d}</small><small><b>${S.jx[k]?`Record : ${S.jx[k]} ${j.u}`:'Pas encore de record'}</b></small><button class="btn coral" style="margin-top:auto;width:100%" data-act="jeu" data-a="${k}">Jouer</button></div>`}).join('')}</div>`;
+function jeuFin(k,score,et){
+  jeu=null;const old=S.jx[k],rec=score>0&&(!old||JEUX[k].best(old,score)===score&&score!==old),paye=jeuxReste()>0&&et>0;if(rec)S.jx[k]=score;S.st.jeux++;let g=0;
+  if(paye){if(S.jx.d!==today()){S.jx.d=today();S.jx.n=0}S.jx.n++;g=gain('gold',goldCap()*.02*et);gain('hearts',et)}
+  save();sfx.fanfare();openModal(rec?'Nouveau record !':'Partie terminée',`<div class="center"><div>${[0,1,2].map(i=>`<svg class="ic" style="width:46px;height:46px;${i<et?'':'filter:grayscale(1) opacity(.35)'}"><use href="#i-star"/></svg>`).join('')}</div><p><b>${score} ${JEUX[k].u}</b></p>${paye?`<p>+${fmt(g)} ${ic('coin')} +${et} ${ic('heart')}</p>`:''}<div class="choices"><button class="btn plain" data-act="jeux">Autre jeu</button><button class="btn coral" data-act="jeu" data-a="${k}">Rejouer</button></div></div>`,{w:'460px'});
+}
+const jeuOpen=(k,html,w)=>openModal(JEUX[k].n,html,{kind:'jeu',w,onClose(){jeu=null}});
+const jeuSP=()=>SPS.filter(k=>AN[k].b!=='legende');
+/* Les paires */
+function memo(){
+  const n=S.age===2?8:6,l=shuffle(shuffle(jeuSP()).slice(0,n).flatMap(k=>[k,k]));
+  jeuOpen('memo',`<p class="center" id="jmsg">Touche deux cartes. Coups : 0</p><div class="memo" style="--n:${n}">${l.map((k,i)=>`<button class="mc" data-act="mc" data-a="${i}" aria-label="Carte ${i+1}"><img src="${animalURL(k)}" alt=""></button>`).join('')}</div>`,'780px');
+  jeu={k:'memo',l,n,o:[],ok:0,c:0};
+}
+function memoTouche(i){
+  const j=jeu;if(j?.k!=='memo'||j.o.length>1)return;const bs=document.querySelectorAll('.mc'),b=bs[i];if(!b||b.classList.contains('on'))return;b.classList.add('on');b.setAttribute('aria-label',AN[j.l[i]].n);sfx.click();j.o.push(+i);if(j.o.length<2)return;
+  j.c++;$('jmsg').textContent=`Touche deux cartes. Coups : ${j.c}`;const[a,c]=j.o;
+  if(j.l[a]===j.l[c]){j.o=[];j.ok++;sfx.heart();bs[a].classList.add('ok');bs[c].classList.add('ok');if(j.ok===j.n)setTimeout(()=>{if(jeu===j)jeuFin('memo',j.c,j.c<=j.n*1.600?3:j.c<=j.n*2.300?2:1)},700)}
+  else setTimeout(()=>{if(jeu!==j)return;for(const q of j.o){bs[q].classList.remove('on');bs[q].setAttribute('aria-label',`Carte ${q+1}`)}j.o=[]},S.age?800:1200);
+}
+/* Pluie de baies : le panier suit le doigt */
+function baies(){
+  jeuOpen('baies','<p class="center" id="jmsg">Glisse le doigt pour déplacer le panier.</p><canvas class="stage" id="jc2" tabindex="0" aria-label="Déplace le panier avec le doigt ou les flèches"></canvas>','760px');
+  const cv=$('jc2'),c=cv.getContext('2d'),w=640,h=260;cv.width=w*2;cv.height=h*2;c.scale(2,2);const j=jeu={k:'baies',x:320,tx:320,o:[],n:0,t:0,nx:.4,hit:0};
+  const to=e=>{const r=cv.getBoundingClientRect();j.tx=clamp((e.clientX-r.left)/r.width*w,34,w-34)};cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}to(e)});cv.addEventListener('pointermove',to);cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')j.tx=Math.max(34,j.tx-60);else if(e.key==='ArrowRight')j.tx=Math.min(w-34,j.tx+60);else return;e.preventDefault()});
+  const sc=1.250/artOf(S.av,0).s;let pv=performance.now();const loop=ts=>{if(jeu!==j||!cv.isConnected)return;const dt=Math.min(.05,Math.max(0,(ts-pv)/1e3));pv=ts;j.t+=dt;j.hit-=dt;j.x+=(j.tx-j.x)*Math.min(1,dt*16);j.nx-=dt;
+    if(j.nx<0&&j.t<29){j.nx=rnd(.42,.72)*age().g*(1-j.t/75);const q=Math.random();j.o.push({x:rnd(30,w-30),y:-16,v:rnd(105,150)*age().v*(1+j.t/60),q:q<.2?'c':q<.28?'e':'b',r:rnd(-2,2)})}
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9fe0f2');g.addColorStop(1,'#d8f3c9');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<4;i++)ell(c,(i*190+j.t*8)%(w+120)-60,34+i%2*26,44,14,'#ffffff90');c.fillStyle='#7cc552';c.fillRect(0,h-26,w,26);for(let i=0;i<14;i++)ell(c,20+i*48,h-26,30,9,'#8fd862');
+    drawAnimal(c,S.av,j.x,h-10,sc,T,{});c.fillStyle='#c98343';poly(c,[[j.x-32,h-44],[j.x+32,h-44],[j.x+24,h-16],[j.x-24,h-16]],j.hit>0?'#d9694f':'#c98343','#7c4724',2.500);ell(c,j.x,h-44,32,7,'#8f5526');for(let i=0;i<Math.min(6,Math.ceil(j.n/3));i++)ell(c,j.x-20+i*8,h-46,6,6,'#e8364f');
+    for(const o of j.o){o.y+=o.v*dt;if(o.q==='b')ICON.food(c,o.x,o.y,13);else if(o.q==='e')starShape(c,o.x,o.y,15);else{ell(c,o.x,o.y,14,11,'#8d8a86',o.r);ell(c,o.x-3,o.y-3,6,4,'#b5b2ad',o.r)}
+      if(!o.f&&o.y>h-54&&o.y<h-22&&Math.abs(o.x-j.x)<36){o.f=1;if(o.q==='c'){j.n=Math.max(0,j.n-2);j.hit=.4;sfx.no();vib(40)}else{j.n+=o.q==='e'?3:1;sfx.coin()}}}
+    j.o=j.o.filter(o=>!o.f&&o.y<h+20);$('jmsg').textContent=`Baies : ${j.n} · encore ${Math.max(0,Math.ceil(30-j.t))} s`;
+    if(j.t>=30){jeuFin('baies',j.n,j.n>=30?3:j.n>=16?2:j.n?1:0);return}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+/* Qui suis-je ? huit ombres, et on apprend quelque chose à chaque réponse */
+function quiz(){jeu={k:'quiz',l:shuffle(jeuSP()).slice(0,8),i:0,n:0};quizQ()}
+function quizQ(){
+  const j=jeu,k=j.l[j.i],m=SPS.filter(x=>x!==k&&AN[x].b!=='legende'),pro=m.filter(x=>AN[x].b===AN[k].b),o=shuffle([k,...shuffle(S.age===2&&pro.length>2?pro:m).slice(0,S.age?3:2)]);j.r=0;
+  openModal(JEUX.quiz.n,`<div class="quiz"><img id="qi" class="ombre" src="${animalURL(k)}" alt=""><div><p id="jmsg">Question ${j.i+1} sur 8. Il aime : ${foodIcon(AN[k].like)}</p><div class="choices" id="qa">${o.map(x=>`<button class="btn plain" data-act="qa" data-a="${x}">${AN[x].n}</button>`).join('')}</div></div></div>`,{kind:'jeu',w:'640px'});jeu=j;modalClose=()=>{if(jeu===j&&!j.nx)jeu=null};
+}
+function quizR(x){
+  const j=jeu;if(j?.k!=='quiz'||j.r)return;j.r=1;const k=j.l[j.i],ok=x===k;if(ok){j.n++;sfx.heart()}else sfx.no();$('qi').classList.remove('ombre');for(const b of document.querySelectorAll('#qa button')){b.classList.remove('plain');if(b.dataset.a!==k)b.classList.add('off')}
+  $('jmsg').innerHTML=`<b>${ok?'Bravo !':`C'était : ${AN[k].n}.`}</b> ${AN[k].fact}`;const n=document.createElement('button');n.className='btn coral';n.dataset.act='qn';n.textContent=j.i<7?'Suivant':'Résultat';$('qa').append(n);
+}
+/* ---------- Trophées ---------- */
+const TROPHEES=[
+  ['ami1','Premier ami','Sauver un animal',S=>[S.st.rescued,1]],['ami10','Grand cœur','Sauver 10 animaux',S=>[S.st.rescued,10]],['ami40','Héros des animaux','Sauver 40 animaux',S=>[S.st.rescued,40]],
+  ['cal','Roi des câlins','Faire 50 caresses',S=>[S.st.hugs,50]],['gou','Chef cuisinier','Offrir 20 friandises',S=>[S.st.treats,20]],['net','Tout propre','Nettoyer 30 fois',S=>[S.st.clean,30]],
+  ['beb','Baby-sitter','Voir naître 5 bébés',S=>[S.st.births,5]],['esp','Explorateur','Connaître 15 espèces',S=>[Object.keys(S.al).length,15]],['esp2','Professeur','Connaître 40 espèces',S=>[Object.keys(S.al).length,40]],
+  ['ven','Commerçant','Faire 50 ventes en boutique',S=>[S.st.ventes,50]],['vip','Accueil parfait','Réussir 10 demandes VIP',S=>[S.st.vip,10]],['pho','Photographe','Prendre 10 photos',S=>[S.st.photos,10]],
+  ['dec','Jardinier','Poser 25 décorations',S=>[S.b.filter(b=>B[b.t].joy).length,25]],['nat','Ami de la nature','Rendre 5 animaux à la nature',S=>[S.nat,5]],['jeu','Champion','Jouer 15 parties à la salle de jeux',S=>[S.st.jeux,15]],
+  ['gen','Généreux','Offrir 5 cadeaux à des amis',S=>[S.st.visits,5]],['niv5','Bâtisseur','Pavillon au niveau 5',S=>[hqL(S),5]],['niv10','Légende du zoo','Pavillon au niveau 10',S=>[hqL(S),10]]];
+const troPret=()=>TROPHEES.some(t=>{if(S.tro.includes(t[0]))return false;const[v,m]=t[3](S);return v>=m});
+const trophHTML=()=>`<p class="center"><b>${S.tro.length} / ${TROPHEES.length}</b> trophées gagnés</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${TROPHEES.map(([id,n,d,f])=>{const own=S.tro.includes(id),[v,m]=f(S),ok=v>=m;return`<div class="sp tro ${own?'own':''}"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M12 5h24v11a12 12 0 01-24 0z" fill="${own||ok?'#ffc93c':'#cdbfa8'}"/><path d="M12 8H5c0 8 3 12 9 12M36 8h7c0 8-3 12-9 12" fill="none" stroke="${own||ok?'#d8960c':'#b3a48c'}" stroke-width="3"/><path d="M21 27h6v7h7v5H14v-5h7z" fill="${own||ok?'#d8960c':'#b3a48c'}"/><path d="M17 8v8" stroke="#fff" stroke-width="3" opacity=".6"/></svg><b>${n}</b><small>${d}</small>${own?`<span class="stat">${ic('ok')}Gagné</span>`:ok?`<button class="btn coral" data-act="tro" data-a="${id}">Recevoir</button>`:barHTML(v,m)}</div>`}).join('')}</div>`;
+Object.assign(ACT,{
+  jeux(){openModal('Salle de jeux',jeuxHTML,{kind:'jeux',w:'700px'})},jeu(k){({memo,baies,quiz})[k]?.()},mc(i){memoTouche(i)},qa(x){quizR(x)},
+  qn(){const j=jeu;if(!j)return;if(++j.i<8){j.nx=1;quizQ();j.nx=0}else jeuFin('quiz',j.n,j.n>=7?3:j.n>=4?2:j.n?1:0)},
+  trophees(){openModal('Mes trophées',trophHTML,{kind:'trophees',w:'740px'})},
+  tro(id){const t=TROPHEES.find(t=>t[0]===id);if(!t||S.tro.includes(id))return;const[v,m]=t[3](S);if(v<m)return;S.tro.push(id);const g=gain('gold',goldCap()*.05);gain('hearts',8);sfx.fanfare();toast(`Trophée « ${t[1]} » : +${fmt(g)} or, +8 cœurs !`,1);save();refresh()}
+});
 
 /* =====================================================================
    TUTORIEL : une main montre où toucher, jusqu'au premier animal sauvé
@@ -3322,7 +3520,7 @@ function showTitle(){
 }
 function play(i){
   const s=readSlot(i);if(!s){toast("Cette partie n'a pas pu être lue.");showTitle();return}
-  wide();navigator.storage?.persist?.().catch(()=>{});const raw=store.get('slot'+i);if(raw)store.set('bak'+i,JSON.stringify(s));store.set('last',String(i));
+  const vu=s.last;wide();navigator.storage?.persist?.().catch(()=>{});const raw=store.get('slot'+i);if(raw)store.set('bak'+i,JSON.stringify(s));store.set('last',String(i));
   resetView();visit=null;$('visit').classList.add('hide');S=s;slot=i;groundCv=paintGround();rebuildOcc();mascAt=Date.now()+15e3;const now=Date.now();soinAway(now);weekList();const away=(now-s.last)/6e4;
   evAt=now+70e3;const before=S.b.reduce((n,b)=>n+b.st,0);for(const b of S.b)produce(b,now);
   $('title').classList.add('hide');$('ui').classList.remove('hide');homeCam();
@@ -3333,13 +3531,14 @@ function play(i){
   }
   save();if(S.st.rescued>2&&now-S.ex>5*864e5)setTimeout(()=>{if(slot===i&&!modalKind)toast('Pense à garder une copie de ta partie : Menu, Sauvegarde.')},25e3);
   if(!storageOK)toast('Ce navigateur bloque la sauvegarde. Pense à exporter ta partie.');
+  enLigneOuvre(vu);
 }
 function boot(data){
   if(data?.slots)data.slots.forEach((v,i)=>{if(v&&!store.get('slot'+i))store.set('slot'+i,v)});
   applyOpt();$('logo').innerHTML=logoSVG();checkWide();resize();showTitle();installBoot();
   if(data?.slot>=0&&store.get('slot'+data.slot))play(data.slot);
   requestAnimationFrame(frame);setInterval(tick,250);setInterval(save,5000);setInterval(()=>{music();ambiance()},200);
-  readLink();
+  enLigneBoot();readLink();
 }
 addEventListener('resize',()=>{checkWide();resize()});addEventListener('hashchange',readLink);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();AC?.suspend?.().catch(()=>{})}else if(!muted)AC?.resume?.().catch(()=>{})});

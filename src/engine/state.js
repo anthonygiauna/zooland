@@ -17,15 +17,16 @@ function setGrid(){N=gridOf(hqL(S));BUILDERS=hqL(S)>=6?3:2}
 const newA=(id,sp,ra,o={})=>({id,sp,ra,n:'',e:0,h:0,star:1,hb:0,cos:'',bo:0,bk:1,ne:0,am:0,pt:0,...o});
 function newState(name,av){
   const now=Date.now();
-  const s={v:3,name,av,age:2,gu:1,vu:0,et:0,nat:0,nb:0,leg:{},wk:{w:'',b:{},d:[]},sv:[],ami:[],code:newCode(),gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
+  const s={v:3,name,av,age:2,gu:1,vu:0,et:0,nat:0,nb:0,leg:{},wk:{w:'',b:{},d:[]},sv:[],ami:[],code:newCode(),cle:'',rv:0,hc:0,gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
     tr:{baies:1,poisson:1,feuille:1},inv:{},cos:[],sk:[0],own:['ete'],th:'ete',
     hero:{vet:1,ranger:1,bota:1,masc:0,soin:0},team:['vet'],gear:'kit',vip:null,vipAt:now,
-    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0},
+    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0,jeux:0},jx:{d:'',n:0,memo:0,baies:0,quiz:0},tro:[],
     tu:1,ex:now,gd:{n:0,d:''},sea:{},bio:[],gf:[],vd:'',last:now};
   s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<8;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
   return s;
 }
-const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+/* code : code d'ami, public. cle : clé secrète de la sauvegarde en ligne ('' = hors ligne) */
+const newCode=(n=8)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
 /* Vérifie et répare une sauvegarde (y compris un fichier importé) */
 function normalize(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.b)||!Array.isArray(o.a))return null;
@@ -65,10 +66,12 @@ function normalize(o){
   s.cos=Object.keys(COS).filter(k=>arr(o.cos).includes(k));s.sk=[0,1,2].filter(i=>!i||arr(o.sk).includes(i));s.own=Object.keys(THEMES).filter(k=>k==='ete'||arr(o.own).includes(k));if(s.own.includes(o.th))s.th=o.th;
   for(const k of['vet','ranger','bota'])s.hero[k]=int(o.hero?.[k],1,5,1);s.hero.masc=int(o.hero?.masc,0,5,0);s.hero.soin=int(o.hero?.soin,0,5,0);
   s.age=int(o.age,0,2,2);s.gu=int(o.gu,0,9,0);s.et=int(o.et,0,5,0);s.vu=int(o.vu,0,999,o.al&&typeof o.al==="object"?Object.keys(o.al).length:0);s.nat=int(o.nat,0,1e5,0);s.nb=int(o.nb,0,NAT_MAX,0);if(typeof o.code==='string'&&/^[A-Z2-9]{8}$/.test(o.code))s.code=o.code;
+  if(typeof o.cle==='string'&&/^[A-HJ-NP-Z2-9]{16}$/.test(o.cle))s.cle=o.cle;s.rv=int(o.rv,0,1e9,0);s.hc=int(o.hc,0,1e12,0);
+  for(const k of['n','memo','baies','quiz'])s.jx[k]=int(o.jx?.[k],0,999,0);s.jx.d=String(o.jx?.d||'').slice(0,10);s.tro=arr(o.tro).filter(x=>typeof x==='string'&&/^[a-z0-9]{2,6}$/.test(x)).slice(0,60);
   for(const k in LEG)if(Number.isFinite(o.leg?.[k]))s.leg[k]=int(o.leg[k],0,4,0);
   s.sv=TALK.map(t=>t[0]).filter(k=>arr(o.sv).includes(k));
   if(o.wk&&/^\d{4}-\d{2}-\d{2}$/.test(o.wk.w)){s.wk.w=o.wk.w;for(const k in s.st)if(Number.isFinite(o.wk.b?.[k]))s.wk.b[k]=num(o.wk.b[k],0,1e6,0);s.wk.d=[0,1,2,3].filter(i=>arr(o.wk.d).includes(i))}
-  s.ami=arr(o.ami).filter(f=>f&&typeof f.d==='string'&&/^[zj][\w-]{1,30000}$/.test(f.d)&&typeof f.c==='string'&&/^[A-Z2-9]{8}$/.test(f.c)).slice(0,12).map(f=>({c:f.c,n:String(f.n||'Ami').slice(0,20),v:has(AN,f.v)?f.v:'renard',l:int(f.l,1,10,1),k:int(f.k,0,999,0),et:int(f.et,0,5,0),at:num(f.at,0,now,now),d:f.d}));
+  s.ami=arr(o.ami).filter(f=>f&&typeof f.d==='string'&&/^([zj][\w-]{1,30000})?$/.test(f.d)&&typeof f.c==='string'&&/^[A-Z2-9]{8}$/.test(f.c)).slice(0,12).map(f=>({c:f.c,n:String(f.n||'Ami').slice(0,20),v:has(AN,f.v)?f.v:'renard',l:int(f.l,1,10,1),k:int(f.k,0,999,0),et:int(f.et,0,5,0),at:num(f.at,0,now,now),d:f.d,ho:String(f.ho||'').slice(0,10)}));
   const hl=hqL(s);s.team=Object.keys(HERO).filter(k=>arr(o.team).includes(k)).slice(0,Math.min(3,hl));if(!s.team.length)s.team=['vet'];if(has(GEAR,o.gear))s.gear=o.gear;
   const v=o.vip;if(v&&has(VIPS,v.k)&&Number.isFinite(v.m)&&(v.k!=='bio'||has(BIO,v.a)))s.vip={k:v.k,a:v.k==='bio'?v.a:v.k==='rar'?int(v.a,1,3,1):0,m:int(v.m,1,100,1),g:num(v.g,0,1e5,100),h:num(v.h,0,500,3)};
   s.tu=o.tu===1&&s.st.rescued<2?1:0;s.ex=num(o.ex,0,now,now);s.gd={n:int(o.gd?.n,0,1e5,0),d:String(o.gd?.d||'').slice(0,10)};

@@ -1,0 +1,10 @@
+{
+  "name": "zooland-serveur",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Cloudflare crée la base et remplace cet identifiant à l'installation
+  "d1_databases": [
+    { "binding": "DB", "database_name": "zooland", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ]
+}

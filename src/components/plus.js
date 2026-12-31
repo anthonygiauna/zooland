@@ -3,7 +3,7 @@
    ===================================================================== */
 const barHTML=(v,m)=>`<div class="bar"><i style="width:${clamp(v/m,0,1)*100}%"></i><span>${fmt(Math.min(v,m))} / ${fmt(m)}</span></div>`;
 /* Le point rouge du Menu : quelque chose à récupérer */
-const menuNews=()=>{const f=feteNow();return!!(f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k)))||starNow()>S.et||weekReady()||legReady()};
+const menuNews=()=>{const f=feteNow();return!!(f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k)))||starNow()>S.et||weekReady()||legReady()||troPret()};
 let toyId=0;
 function toysHTML(){
   const b=byId(toyId);if(!b)return'';const l=inside(b);
@@ -36,9 +36,10 @@ function legendesHTML(){
 /* ---------- Amis : leur parc est gardé dans la liste, il s'ouvre même sans connexion ---------- */
 const dayAgo=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?"aujourd'hui":d<2?'hier':`il y a ${d} jours`};
 function amisHTML(){
-  return`<div class="box row"><p style="flex:1 1 260px"><b>Pour devenir amis</b>, envoyez-vous le lien de vos parcs. Ouvre le lien reçu, puis touche « Ajouter à mes amis ».</p><button class="btn coral" data-act="invite">${ic('share')}Envoyer mon parc</button></div>
-  ${S.ami.map((f,i)=>`<div class="an"><img src="${animalURL(f.v)}" alt=""><div><b>${esc(f.n)}</b> <span class="lvl">niv. ${f.l}</span><p>${f.k} ${f.k>1?'animaux':'animal'} · ${f.et} ${f.et>1?'étoiles':'étoile'} · parc reçu ${dayAgo(f.at)}</p></div><div class="row"><button class="btn sea" data-act="ami-go" data-a="${i}">Visiter</button><button class="btn plain" data-act="ami-del" data-a="${i}">Retirer</button></div></div>`).join('')||'<p class="center" style="margin-top:12px">Ta liste est vide pour le moment. Tu peux y mettre 12 amis.</p>'}
-  <p class="center small" style="margin-top:12px">Tu vois le parc de ton ami comme il était quand il a envoyé son lien. Un nouveau lien le met à jour.</p>`;
+  const top=amisTop();
+  return`${top||''}<div class="box row"><p style="flex:1 1 260px"><b>${top?'Sans code':'Pour devenir amis'}</b>, envoyez-vous le lien de vos parcs. Ouvre le lien reçu, puis touche « Ajouter à mes amis ».</p><button class="btn coral" data-act="invite">${ic('share')}Envoyer mon parc</button></div>
+  ${S.ami.map((f,i)=>`<div class="an"><img src="${animalURL(f.v)}" alt=""><div><b>${esc(f.n)}</b> <span class="lvl">niv. ${f.l}</span><p>${f.k} ${f.k>1?'animaux':'animal'} · ${f.et} ${f.et>1?'étoiles':'étoile'} · parc reçu ${dayAgo(f.at)}</p></div><div class="row">${enLigne()?`<button class="btn ${f.ho===today()?'off':'coral'}" data-act="ami-coeur" data-a="${f.c}" aria-label="Laisser un cœur">${ic('heart')}</button>`:''}<button class="btn sea" data-act="ami-go" data-a="${i}">Visiter</button><button class="btn plain" data-act="ami-del" data-a="${i}">Retirer</button></div></div>`).join('')||'<p class="center" style="margin-top:12px">Ta liste est vide pour le moment. Tu peux y mettre 12 amis.</p>'}
+  <p class="center small" style="margin-top:12px">${top?'Le parc d’un ami qui joue en ligne se met à jour tout seul. Les autres se mettent à jour avec un nouveau lien.':'Tu vois le parc de ton ami comme il était quand il a envoyé son lien. Un nouveau lien le met à jour.'}</p>`;
 }
 /* ---------- Installer : quatre images par téléphone ---------- */
 let instOS=isIOS?'ios':'and';
@@ -73,11 +74,12 @@ Object.assign(ACT,{
   'leg-build'(){tab='enc';closeModal();ACT.build()},
   'leg-in'(k){if((S.leg[k]||0)!==3||!S.b.some(b=>b.t==='legende'&&b.l&&inside(b).length<slots(b)))return;S.leg[k]=4;const a=newA(S.nid++,k,0,{h:1,n:freshName()});S.a.push(a);S.al[k]=[1];closeModal();sel=null;settle(a);save();sfx.fanfare();refresh();
     openModal('Une légende est arrivée !',`<div class="center"><img src="${animalURL(k)}" alt="" width="190" height="190"><p><b>${AN[k].n}</b> s'installe dans le Jardin des légendes.</p><p>${AN[k].fact}</p><button class="btn coral" data-act="close">Bienvenue !</button></div>`,{w:'500px'})},
-  amis(){openModal('Mes amis',amisHTML,{kind:'amis',w:'640px'})},
-  async 'ami-go'(i){const f=S.ami[+i];if(!f)return;const back=slot;try{const d=await unpack(f.d);startVisit(parkState(d),back,{d:f.d,c:f.c})}catch(e){toast("Ce parc n'est plus lisible. Demande un nouveau lien.")}},
+  amis(){openModal('Mes amis',amisHTML,{kind:'amis',w:'640px'});amisFrais()},
+  async 'ami-go'(i){let f=S.ami[+i];if(!f)return;const back=slot,me=S;if(enLigne()){const r=await api('voir',{codes:[f.c]});if(S!==me)return;if(r.ok&&r.amis[0]){f=amiNet(r.amis[0],f);const k=me.ami.findIndex(x=>x.c===f.c);if(k>=0)me.ami[k]=f}}
+    try{const d=await unpack(f.d);startVisit(parkState(d),back,{d:f.d,c:f.c})}catch(e){toast("Ce parc n'est plus lisible. Demande un nouveau lien.")}},
   'ami-del'(i){const f=S.ami[+i];if(f)ask('Retirer cet ami ?',`${f.n} ne sera plus dans ta liste. Tu pourras l'ajouter à nouveau avec son lien.`,'Retirer',()=>{S.ami=S.ami.filter(x=>x!==f);save();ACT.amis()})},
   'ami-add'(){const v=visit;if(!v?.c)return;const i=v.back>=0?v.back:+(store.get('last')??-1),me=i>=0?readSlot(i):null;if(!me){toast('Crée d’abord ton Zooland, puis ouvre à nouveau le lien.');return}
-    if(me.code===v.c){toast("C'est ton propre parc !");return}const o=me.ami.findIndex(f=>f.c===v.c),f={c:v.c,n:S.name,v:S.av,l:hqL(S),k:S.a.length,et:S.et,at:Date.now(),d:v.d};if(o>=0)me.ami[o]=f;else if(me.ami.length>=12){toast('Ta liste est pleine : 12 amis au plus.');return}else me.ami.push(f);
+    if(me.code===v.c){toast("C'est ton propre parc !");return}const o=me.ami.findIndex(f=>f.c===v.c),f={c:v.c,n:S.name,v:S.av,l:hqL(S),k:S.a.length,et:S.et,at:Date.now(),d:v.d,ho:me.ami[o]?.ho||''};if(o>=0)me.ami[o]=f;else if(me.ami.length>=12){toast('Ta liste est pleine : 12 amis au plus.');return}else me.ami.push(f);
     store.set('slot'+i,JSON.stringify(me));sfx.fanfare();toast(o>=0?`Le parc de ${S.name} est à jour dans ta liste.`:`${S.name} est dans tes amis ! Retrouve-le dans Menu, Amis.`,1);visitBar(true)},
   'inst-os'(k){instOS=k;refreshInst()},async 'inst-now'(){const e=installEv;if(!e)return;installEv=null;$('install').classList.add('hide');closeModal();e.prompt()},
   install(){openModal("Zooland sur l'écran d'accueil",instHTML(),{kind:'tutoinst',w:'760px'})},

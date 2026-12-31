@@ -2,6 +2,7 @@
    DONNÉES : équilibrage général
    ===================================================================== */
 let N=16;                          // taille de la grille : 20 quand le Pavillon atteint le niveau 6
+let SERVEUR='';                    // adresse du serveur en ligne (dossier serveur/) ; vide = tout reste sur l'appareil
 const SLOTS=4;                     // profils familiaux
 const RAR=['Commun','Rare','Épique','Légendaire'];
 const R_GOLD=[40,70,120,200];      // pièces par minute et par animal
