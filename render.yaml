@@ -1,0 +1,12 @@
+# Déploiement Render (Blueprint) : site statique gratuit, aucun build (dist/ est déjà construit).
+# Sur Render : New > Blueprint > choisir le dépôt zooland. Ensuite, chaque push redéploie le jeu.
+services:
+  - type: web
+    name: zooland
+    runtime: static
+    buildCommand: echo "Rien à construire"
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache

@@ -1,0 +1,23 @@
+/* =====================================================================
+   DONNÉES : équilibrage général
+   ===================================================================== */
+const N=14;                        // taille de la grille
+const SLOTS=4;                     // profils familiaux
+const RAR=['Commun','Rare','Épique','Légendaire'];
+const R_GOLD=[40,70,120,200];      // pièces par minute et par animal
+const R_FOOD=[20,50,120,250];      // coût d'une mission
+const R_TIME=[15,25,35,45];        // durée d'une mission (secondes)
+const R_HEART=[8,15,30,60];        // cœurs gagnés au soin
+const R_MEAL=[4,7,12,20];          // coût d'un repas
+const FED=6*60e3;                  // un repas dure 6 minutes
+const CLEAN=12*60e3;               // un enclos se salit en 12 minutes
+const BOOST=3*60e3;                // une friandise agit 3 minutes
+const BUILDERS=2;                  // chantiers simultanés
+const JOY_MAX=60;                  // plafond d'attractivité (%)
+const HQ_UP=[{g:600,h:25,t:12},{g:2000,h:90,t:18},{g:6000,h:220,t:25},{g:14000,h:450,t:30}];
+const UP_T=[8,14,20,30], UP_K=[1,2.5,6,14], UP_F=[30,80,200,500];
+const GOLD_CAP=[1000,2000,4000,8000,15000], FOOD_CAP=[300,500,900,1500,2500];
+const SILO_G=[500,1200,2500,5000,9000], SILO_F=[150,350,700,1300,2200];
+const ENC_CAP=[120,300,700,1500,3000];
+const GARD_RATE=[30,50,75,105,140], GARD_CAP=[40,80,140,220,320];
+const ACC_RATE=[15,30,60,110,180], ACC_CAP=[60,140,300,600,1000];

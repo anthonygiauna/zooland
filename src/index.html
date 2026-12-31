@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Zooland</title>
+<meta name="claude:search" content="Jeu familial de gestion en français : on construit un sanctuaire animalier sur une île en vue isométrique, on part en mission de sauvetage, on soigne les animaux à la clinique puis on les installe dans leur enclos. Style cartoon coloré, dans l'esprit d'un Zoo Tycoon mêlé à Clash of Clans, sans aucune violence. 24 espèces et leurs races, quatre profils familiaux, atelier, équipe d'expédition, quêtes et mini-jeux.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#35b6c6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zooland">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<!-- ============ ICÔNES VECTORIELLES ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12.6" r="10.4" fill="#c27a06"/><circle cx="12" cy="11.4" r="10.4" fill="#ffc62e"/><circle cx="12" cy="11.4" r="7.6" fill="#ffdf72"/><g fill="#d18a0c"><ellipse cx="12" cy="13.8" rx="3.3" ry="2.6"/><circle cx="7.9" cy="10.9" r="1.3"/><circle cx="10.5" cy="8.5" r="1.4"/><circle cx="13.5" cy="8.5" r="1.4"/><circle cx="16.1" cy="10.9" r="1.3"/></g></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><path d="M12 9C11 3 5 2 2 4c1 5 6 7 10 5zM12 9c0-5 5-8 9-6 0 5-5 8-9 6z" fill="#58b030"/><circle cx="8" cy="14.5" r="5" fill="#d92f55"/><circle cx="16" cy="14.5" r="5" fill="#ee4468"/><circle cx="12" cy="18" r="5" fill="#f8587c"/><circle cx="10.5" cy="16.4" r="1.3" fill="#ffd0da"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.5C3 15 1 11.500 1.500 8 2.200 3 8.500 1.500 12 6c3.500-4.500 9.800-3 10.500 2 .5 3.500-1.500 7-10.500 13.500z" fill="#f2406a"/><ellipse cx="6.800" cy="7.400" rx="2.200" ry="1.600" fill="#ffc1d0" transform="rotate(-35 6.800 7.400)"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="M10 9l3-2 8.500 12.500-3 2z" fill="#c98343"/><path d="M2 9l8-7 5 1-1 2 1.500 2-5 4-2-2-4 3z" fill="#e8eef2"/><path d="M4.500 12l4-3 2 2 5-4-1-1.300-6 4-5 1z" fill="#a9bac5"/></symbol>
+<symbol id="i-jeep" viewBox="0 0 24 24"><path d="M3 16V9.500L6 4h8l3 5.500 5 1V16z" fill="#fff3d4"/><path d="M6.500 5.800h3v3.700H4.600zM11 5.800h2.400l2 3.700H11z" fill="#4eb1d0"/><circle cx="7" cy="17" r="3.600" fill="#3d2a20"/><circle cx="17.500" cy="17" r="3.600" fill="#3d2a20"/><circle cx="7" cy="17" r="1.500" fill="#fff"/><circle cx="17.500" cy="17" r="1.500" fill="#fff"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5c4-2 7-1.500 10 .5C15 3.500 18 3 22 5v15c-4-1.500-7-1-10 1-3-2-6-2.500-10-1z" fill="#fff6e0"/><path d="M11.300 5.500h1.400V21h-1.400z" fill="#d9b877"/><g fill="#ff7350"><ellipse cx="7" cy="14" rx="2.200" ry="1.700"/><circle cx="4.800" cy="11.500" r=".9"/><circle cx="7" cy="10.300" r="1"/><circle cx="9.200" cy="11.500" r=".9"/></g></symbol>
+<symbol id="i-fam" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="8" cy="7" r="4.200"/><path d="M0 21c0-6 3-9 8-9s8 3 8 9z"/><circle cx="18" cy="11" r="3"/><path d="M17.500 21c0-3-.6-5-1.500-6.300 4-1.200 8 .8 8 6.300z"/></g></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M2 4a2 2 0 012-2h13l5 5v13a2 2 0 01-2 2H4a2 2 0 01-2-2z" fill="currentColor"/><path d="M6 2h9v6H6zM6 13h12v9H6z" fill="#fff6e0"/><path d="M11.500 3h2v4h-2z" fill="currentColor"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M7.500 8.500C7.500 2 17 2.500 17 8.500c0 4-5 4-5 7.500" stroke="currentColor" stroke-width="3.600" fill="none" stroke-linecap="round"/><circle cx="12" cy="21" r="2.300" fill="currentColor"/></symbol>
+<symbol id="i-son" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2z" fill="currentColor"/><path d="M16 8.500q3 3.500 0 7M18.800 5.500q5.500 6.500 0 13" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-muet" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2z" fill="currentColor"/><path d="M16 9l6 6m0-6l-6 6" stroke="#d0342c" stroke-width="2.600" stroke-linecap="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13m0-13l-13 13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M4 13l5.500 5.500L20.500 6" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 2l9 10h-5v9H8v-9H3z" fill="currentColor"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 1l4 4.500h-2.700v5.200h5.200V8L23 12l-4.500 4v-2.700h-5.200v5.200H16L12 23l-4-4.500h2.700v-5.200H5.500V16L1 12l4.500-4v2.700h5.200V5.500H8z" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="currentColor"/><circle cx="12" cy="12" r="7.800" fill="#fff"/><path d="M12 7v5.500l3.500 2" stroke="#4a2c1a" stroke-width="2.200" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18.100l-6.500 3.500 1.300-7.300L1.500 9.200l7.300-1z" fill="#ffc62e" stroke="#d18a0c" stroke-width="1.200" stroke-linejoin="round"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><path d="M12 11c4 0 7 4 6.500 7.500-.4 3-3.500 2.500-6.500 2.500s-6.100.5-6.500-2.500C5 15 8 11 12 11z"/><ellipse cx="4" cy="11" rx="2.200" ry="2.800"/><ellipse cx="8.700" cy="6" rx="2.300" ry="3.100"/><ellipse cx="15.300" cy="6" rx="2.300" ry="3.100"/><ellipse cx="20" cy="11" rx="2.200" ry="2.800"/></g></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M1.500 5h3v8H22a1 1 0 01.5 1v6h-3v-3h-15v3h-3z" fill="currentColor"/><rect x="6" y="8" width="7" height="4" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-carotte" viewBox="0 0 24 24"><path d="M15 8C13 3 16 1 18 2c0 2 3 1 4 3s-2 4-7 3z" fill="#58b030"/><path d="M17 11c-1 5-9 10-14.500 11.500C2 18 8 8 13 7c3-.5 4.500 1.500 4 4z" fill="#ff8a2b"/><path d="M10 10l2.500 2M7.500 14l2.500 2M12.500 15l-1.500-1.300" stroke="#d6640c" stroke-width="1.300" stroke-linecap="round"/></symbol>
+<symbol id="i-poisson" viewBox="0 0 24 24"><path d="M15 12l7-6c1 4 1 8 0 12z" fill="#2f86bd"/><ellipse cx="10" cy="12" rx="8.800" ry="6" fill="#58b6e3"/><path d="M12 6.500q3 5.500 0 11" stroke="#2f86bd" stroke-width="1.300" fill="none"/><circle cx="5.500" cy="10.800" r="1.500" fill="#1c2f3a"/></symbol>
+<symbol id="i-banane" viewBox="0 0 24 24"><path d="M4 3c-3 9 3 18 15 18 3-.5 3.500-2.500 1.500-3.500C13 17 9 12 7.500 3 6.500 1.500 4.500 1.500 4 3z" fill="#ffd43b"/><path d="M5 5c-1 8 5 14 14 14" stroke="#e0a816" stroke-width="1.500" fill="none"/><path d="M4 3l.7-2h2l.8 2z" fill="#6b4a22"/></symbol>
+<symbol id="i-bambou" viewBox="0 0 24 24"><path d="M9 1h5v22H9z" fill="#79bf3f"/><path d="M8 7.500h7M8 15h7" stroke="#4b8a20" stroke-width="2"/><path d="M14 8c3-5 7-5 9-4-1 4-5 6-9 4zM9 15c-3-5-6-5-8-4 1 4 4 6 8 4z" fill="#58a52c"/></symbol>
+<symbol id="i-feuille" viewBox="0 0 24 24"><path d="M3 21C1 9 9 2 22 2c0 13-7 20-17 17z" fill="#62b935"/><path d="M3 22C7 14 12 10 18 6M9 14l1-6M12 11.500l6 .5" stroke="#3b7d1b" stroke-width="1.500" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-gamelle" viewBox="0 0 24 24"><path d="M4 11C5 5 19 5 20 11z" fill="#a8642f"/><circle cx="9" cy="8.500" r="1.800" fill="#d08a4c"/><circle cx="14" cy="8" r="1.800" fill="#d08a4c"/><path d="M1.500 11h21l-2.500 9H4z" fill="#3d9ed1"/><path d="M1.500 11h21l-.6 2.500H2.200z" fill="#7cc7ea"/></symbol>
+</defs></svg>
+
+<canvas id="world" aria-label="Carte de ton sanctuaire"></canvas>
+
+<div id="ui" class="hide">
+  <div id="hud">
+    <button id="plate" data-act="sel-hq"></button>
+    <div id="res">
+      <div class="pill" id="p-gold"><i style="background:#f0a818"></i><svg class="ic"><use href="#i-coin"/></svg><span></span></div>
+      <div class="pill" id="p-food"><i style="background:#58a52c"></i><svg class="ic"><use href="#i-food"/></svg><span></span></div>
+      <div class="pill" id="p-heart"><i style="background:#e0416a"></i><svg class="ic"><use href="#i-heart"/></svg><span></span></div>
+    </div>
+    <div id="tools">
+      <button class="btn plain round" id="mute" data-act="mute" aria-label="Couper ou remettre le son"></button>
+      <button class="btn plain round" data-act="family" aria-label="Profils de la famille" title="Famille"><svg class="ic"><use href="#i-fam"/></svg></button>
+      <button class="btn plain round" data-act="savegame" aria-label="Sauvegarde" title="Sauvegarde"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="btn plain round" data-act="help" aria-label="Aide" title="Aide"><svg class="ic"><use href="#i-help"/></svg></button>
+    </div>
+  </div>
+  <section id="quests"><h2>Objectifs</h2><div id="qlist"></div><button id="qfold" data-act="qfold"></button></section>
+  <div id="event" class="hide"></div>
+  <nav id="dock">
+    <button class="big" style="--c:#ff8f3a;--d:#c25c13" data-act="build"><svg class="ic"><use href="#i-hammer"/></svg>Construire</button>
+    <button class="big" style="--c:#f4553f;--d:#ac2d1c" data-act="missions"><svg class="ic"><use href="#i-jeep"/></svg>Missions<span class="dot" id="d-mis"></span></button>
+    <button class="big" style="--c:#8a5fd0;--d:#5b379a" data-act="album"><svg class="ic"><use href="#i-book"/></svg>Carnet</button>
+  </nav>
+  <section id="build" class="panel hide">
+    <button class="btn coral round x" data-act="close-build" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div id="tabs"></div><div id="tray"></div>
+  </section>
+  <section id="sel" class="panel hide">
+    <button class="btn coral round x" data-act="unsel" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div id="info"></div>
+  </section>
+  <section id="place" class="panel hide"></section>
+</div>
+
+<div id="title">
+  <h1 id="logo"></h1>
+  <p>Sauve, soigne et chouchoute les animaux, en famille</p>
+  <div id="slots"></div>
+</div>
+
+<div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="sheet">
+    <button class="btn coral round x" data-act="close" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h2 id="mtitle"></h2><div id="mbody"></div>
+  </div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="data/config.js"></script>
+<script src="data/species.js"></script>
+<script src="data/buildings.js"></script>
+<script src="data/quests.js"></script>
+<script src="engine/utils.js"></script>
+<script src="engine/state.js"></script>
+<script src="engine/audio.js"></script>
+<script src="engine/art.js"></script>
+<script src="engine/world.js"></script>
+<script src="engine/rules.js"></script>
+<script src="components/logo.js"></script>
+<script src="components/ui.js"></script>
+<script src="components/minigames.js"></script>
+<script src="components/actions.js"></script>
+<script src="engine/input.js"></script>
+<script src="engine/main.js"></script>
+</body>
+</html>
