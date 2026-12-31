@@ -18,10 +18,10 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('install').classList.remove('hide')});
 addEventListener('appinstalled',()=>{installEv=null;$('install').classList.add('hide')});
 function installBoot(){
-  if(isIOS&&!standalone())$('install').classList.remove('hide');
+  if(!standalone())$('install').classList.remove('hide');
   if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-const menuTiles=()=>[['gift','gift','Cadeau du jour',giftReady()],['fete','star','Fête',!!$('d-menu').textContent],['photo','photo','Photo'],['family','fam','Famille et visites'],['savegame','save','Sauvegarde'],['opts','gear','Réglages'],['help','help','Aide'],['install','down','Installer le jeu']].filter(t=>t[0]!=='install'||!standalone());
+const menuTiles=()=>[['gift','gift','Cadeau du jour',giftReady()],['etoiles','star','Mes étoiles',starNow()>S.et],['defis','ok','Défis de la semaine',weekReady()],['legendes','book','Légendes',legReady()],['amis','fam','Mes amis'],['fete','heart','Fête',(()=>{const f=feteNow();return!!f&&f.shop.some(([k,n])=>(S.sea[f.k]||0)>=n&&!ownFete(k))})()],['photo','photo','Photo'],['family','paw','Famille'],['savegame','save','Sauvegarde'],['opts','gear','Réglages'],['help','help','Aide'],['install','down','Installer le jeu']].filter(t=>t[0]!=='install'||!standalone());
 
 /* ---------- Cadeau du jour ---------- */
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -68,17 +68,19 @@ const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.
 async function readAll(stream,max){const r=stream.getReader(),l=[];let n=0;for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>max){r.cancel();throw 0}l.push(value)}const o=new Uint8Array(n);let i=0;for(const x of l){o.set(x,i);i+=x.length}return o}
 async function pack(o){const u=new TextEncoder().encode(JSON.stringify(o));if(!window.CompressionStream)return'j'+b64(u);return'z'+b64(await readAll(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw')),1e6))}
 async function unpack(t){if(t.length>6e4)throw 0;let u=unb64(t.slice(1));if(t[0]==='z')u=await readAll(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')),4e5);return JSON.parse(new TextDecoder().decode(u))}
-const parkData=s=>({n:s.name,v:s.av,t:s.th,b:s.b.filter(b=>b.l).map(b=>[b.id,b.t,b.x,b.y,b.l,b.sk,b.f]),a:s.a.filter(a=>a.e).map(a=>[a.id,a.sp,a.ra,a.n,a.e,a.cos,a.ne?1:0])});
+const parkData=s=>({c:s.code,s:s.et,n:s.name,v:s.av,t:s.th,b:s.b.filter(b=>b.l).map(b=>[b.id,b.t,b.x,b.y,b.l,b.sk,b.f,b.j||0]),a:s.a.filter(a=>a.e).map(a=>[a.id,a.sp,a.ra,a.n,a.e,a.cos,a.ne?1:0])});
 /* Tout ce qui vient d'un lien repasse par la vérification des sauvegardes */
 function parkState(d){
   if(!d||!Array.isArray(d.b)||!Array.isArray(d.a))return null;const row=x=>Array.isArray(x)?x:[];
-  return normalize({v:2,name:d.n,av:d.v,th:d.t,own:[d.t],b:d.b.slice(0,300).map(row).map(b=>({id:b[0],t:b[1],x:b[2],y:b[3],l:b[4],sk:b[5],f:b[6]})),a:d.a.slice(0,200).map(row).map(a=>({id:a[0],sp:a[1],ra:a[2],n:a[3],e:a[4],cos:a[5],ne:a[6]?Date.now():0,h:1})),q:[],st:{}});
+  return normalize({v:d.c?3:2,et:d.s,name:d.n,av:d.v,th:d.t,own:[d.t],b:d.b.slice(0,300).map(row).map(b=>({id:b[0],t:b[1],x:b[2],y:b[3],l:b[4],sk:b[5],f:b[6],j:b[7]})),a:d.a.slice(0,200).map(row).map(a=>({id:a[0],sp:a[1],ra:a[2],n:a[3],e:a[4],cos:a[5],ne:a[6]?Date.now():0,h:1})),q:[],st:{}});
 }
-function startVisit(s,back=-1){
+/* v.c = code du parc : il permet de garder l'ami dans sa liste et de le mettre à jour */
+function visitBar(known){put($('visit'),`<b>Parc de ${esc(S.name)}</b><span>Niveau ${hqL(S)} · ${S.a.length} ${S.a.length>1?'animaux':'animal'}</span>${visit.c&&!known?`<button class="btn coral" data-act="ami-add">${ic('fam')}Ajouter à mes amis</button>`:''}<button class="btn sea" data-act="gift-send">${ic('gift')}Offrir un cadeau</button><button class="btn plain" data-act="visit-end">Rentrer</button>`)}
+function startVisit(s,back=-1,from={}){
   if(!s){toast("Ce lien de visite n'est pas lisible.");return}
-  save();closeModal();slot=-1;resetView();S=s;for(const b of S.b){b.fed=Date.now()+1e10;b.cl=Date.now()+1e10}visit={back,name:s.name};groundCv=paintGround();rebuildOcc();homeCam();
+  save();closeModal();slot=-1;resetView();S=s;for(const b of S.b){b.fed=Date.now()+1e10;b.cl=Date.now()+1e10}visit={back,name:s.name,d:from.d,c:from.c};groundCv=paintGround();rebuildOcc();homeCam();
   $('title').classList.add('hide');$('ui').classList.add('hide');$('visit').classList.remove('hide');
-  put($('visit'),`<b>Parc de ${esc(s.name)}</b><span>Niveau ${hqL(s)} · ${s.a.length} ${s.a.length>1?'animaux':'animal'}</span><button class="btn sea" data-act="gift-send">${ic('gift')}Offrir un cadeau</button><button class="btn plain" data-act="visit-end">Rentrer</button>`);
+  const mine=back>=0?back:+(store.get('last')??-1);visitBar(mine>=0&&!!readSlot(mine)?.ami.some(f=>f.c===visit.c&&f.d===visit.d));
   toast('Touche les animaux pour leur dire bonjour !',1);
 }
 async function shareLink(url,text){
@@ -87,7 +89,7 @@ async function shareLink(url,text){
 }
 async function readLink(){
   const m=/^#([vg])=([zj][\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
-  try{const d=await unpack(m[2]);if(m[1]==='v'){startVisit(parkState(d),slot>=0?slot:-1);return}
+  try{const d=await unpack(m[2]);if(m[1]==='v'){startVisit(parkState(d),slot>=0?slot:-1,typeof d.c==='string'&&/^[A-Z2-9]{8}$/.test(d.c)?{d:m[2],c:d.c}:{});return}
     if(typeof d.i!=='string'||!/^[\w-]{6,40}$/.test(d.i))throw 0;pendGift={i:d.i,f:String(d.f||'Un ami').slice(0,20)};giftFor();
   }catch(e){toast("Ce lien n'est pas lisible. Demande qu'on te le renvoie.")}
 }
@@ -97,7 +99,7 @@ function giftFor(){
 }
 
 /* ---------- Réglages ---------- */
-const optsHTML=()=>`<div class="opts">${[['mute','Sons du jeu',!muted],['o-mus','Musique',opt.mus],['o-vib','Vibrations',opt.vib]].map(([a,n,on])=>`<button class="btn ${on?'':'plain'}" id="op-${a}" data-act="${a}">${ic(on?'ok':'x')}${n} : ${on?'oui':'non'}</button>`).join('')}</div><p class="center small" style="margin-top:12px">La musique change selon l'enclos que tu regardes. Les vibrations ne marchent pas sur iPhone.</p>`;
+const optsHTML=()=>`<div class="opts">${[['mute','Sons du jeu',!muted],['o-mus','Musique',opt.mus],['o-amb',"Bruits de la nature",opt.amb],['o-voix','Voix qui lit les consignes',opt.voix],['o-vib','Vibrations',opt.vib],['o-gau','Mode gaucher',opt.gau]].map(([a,n,on])=>`<button class="btn ${on?'':'plain'}" id="op-${a}" data-act="${a}">${ic(on?'ok':'x')}${n} : ${on?'oui':'non'}</button>`).join('')}</div><div class="box"><h3>Taille du texte</h3><div class="choices">${['Normale','Grande','Très grande'].map((n,i)=>`<button class="btn ${opt.txt===i?'coral':'plain'}" data-act="o-txt" data-a="${i}">${n}</button>`).join('')}</div></div><div class="box"><h3>Difficulté des mini-jeux</h3>${ageHTML(S.age,'o-age')}</div><p class="center small" style="margin-top:12px">La musique change selon l'enclos que tu regardes. Les vibrations ne marchent pas sur iPhone.</p>`;
 
 Object.assign(ACT,{
   menu(){openModal('Menu',()=>`<div class="tiles">${menuTiles().map(([a,i,n,d])=>`<button class="tile" data-act="${a}">${bigIc(i)}${n}${d?'<span class="dot">!</span>':''}</button>`).join('')}</div>`,{kind:'menu',w:'640px'})},
@@ -110,8 +112,7 @@ Object.assign(ACT,{
   stk(k){photo.k=photo.k===k?'':k;photoBar()},'stk-undo'(){photo?.l.pop()},snap(){if(photo){$('toasts').textContent='';snap()}},
   async 'snap-share'(){await shareFile(await shotFile(),'Mon Zooland')},async 'snap-save'(){saveBlob(await shotFile());toast('Photo enregistrée dans tes téléchargements.',1)},
   opts(){openModal('Réglages',optsHTML,{kind:'opts',w:'520px'})},'o-mus'(){setOpt('mus',opt.mus?0:1);refresh()},'o-vib'(){setOpt('vib',opt.vib?0:1);vib(30);refresh()},
-  async install(){if(installEv){const e=installEv;installEv=null;$('install').classList.add('hide');e.prompt();return}
-    openModal('Installer Zooland',`<div class="center"><img src="${iconURL('heart')}" alt="" width="70" height="70">${isIOS?'<p>Dans Safari, touche le bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p>':'<p>Ouvre le menu de ton navigateur (les trois points), puis touche <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</p>'}<p>Zooland s'ouvrira en plein écran, même sans connexion.</p><p>Tu as déjà une partie ici ? Sur iPhone, l'appli installée démarre à vide : emporte ta partie avec Menu, Sauvegarde.</p></div>`,{w:'520px'})},
+
   wide(){wide()},
   async invite(){save();const u=SITE+'#v='+await pack(parkData(S));await shareLink(u,`Viens visiter mon parc ${S.name} dans Zooland !`)},
   async 'copy-link'(){try{await navigator.clipboard.writeText($('lnk').value);toast('Lien copié !',1)}catch(e){$('lnk').focus();$('lnk').select();toast('Lien sélectionné : fais un appui long pour le copier.')}},
@@ -125,6 +126,6 @@ Object.assign(ACT,{
     if(S.gf.includes(g.i)){toast('Tu as déjà ouvert ce cadeau.');closeModal();return}if(S.gf.filter(x=>x.startsWith(today())).length>=3){toast('Trois cadeaux par jour, c’est déjà beaucoup ! Garde ce lien pour demain.');closeModal();return}
     S.gf.push(g.i,today()+g.i.slice(0,8));S.gf=S.gf.slice(-60);pendGift=null;const n=gain('gold',goldCap()*.12);gain('hearts',6);for(const k in S.tr)S.tr[k]++;S.st.gifts++;closeModal();sfx.fanfare();toast(`Cadeau de ${g.f} : +${fmt(n)} or, +6 cœurs et des friandises !`,1);save();refresh()},
   nest(){const b=S.b.find(b=>isEnc(b.t)&&couple(b))||S.b.find(b=>isEnc(b.t)&&inside(b).length);if(b){select(b);toast(couple(b)?`Bébé possible${nestWhy(b)==='ok'?' : garde-les heureux !':', mais '+nestWhy(b)}`:'Réunis deux adultes de la même espèce, avec une place libre et 70 de bonheur.')}else ACT.missions()},
-  'tuto-skip'(){S.tu=0;save();tuto();refresh()}
+  'tuto-skip'(){if(aide)aide=null;else{S.tu=0;S.gu=0;toast('Le bouton « Que faire ? » est là si tu as besoin.')}save();tuto();refresh()}
 });
 const mute0=ACT.mute;ACT.mute=()=>{mute0();if(muted)AC?.suspend?.().catch(()=>{});else AC?.resume?.().catch(()=>{})};

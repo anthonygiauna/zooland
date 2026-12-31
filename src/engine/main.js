@@ -1,7 +1,7 @@
 /* =====================================================================
    12. DÉMARRAGE
    ===================================================================== */
-function resetView(){vis=[];parts=[];pets.clear();sel=null;pl=null;buildOpen=false;ev=null;balloon=null;jeep=null;care=null;photo=null;tokens=[];stars=[];tick.t=0;$('photo').classList.add('hide')}
+function resetView(){vis=[];parts=[];pets.clear();sel=null;pl=null;buildOpen=false;ev=null;balloon=null;jeep=null;undoL=[];talkEnd=talkAt=tipAt=0;upSet.clear();upTold.clear();newsAt=0;$('talk').classList.add('hide');care=null;photo=null;tokens=[];stars=[];tick.t=0;$('photo').classList.add('hide')}
 /* Sanctuaire vitrine affiché derrière l'écran d'accueil */
 function demo(){
   const s=newState('Démo','renard');s.b=[];let id=1;const add=(t,x,y,l=1)=>{s.b.push({id,t,x,y,l,up:null,st:0,last:Date.now(),fed:Date.now()+1e9});return id++};
@@ -20,7 +20,7 @@ function showTitle(){
 function play(i){
   const s=readSlot(i);if(!s){toast("Cette partie n'a pas pu être lue.");showTitle();return}
   wide();navigator.storage?.persist?.().catch(()=>{});const raw=store.get('slot'+i);if(raw)store.set('bak'+i,JSON.stringify(s));store.set('last',String(i));
-  resetView();visit=null;$('visit').classList.add('hide');S=s;slot=i;groundCv=paintGround();rebuildOcc();mascAt=Date.now()+15e3;const now=Date.now(),away=(now-s.last)/6e4;
+  resetView();visit=null;$('visit').classList.add('hide');S=s;slot=i;groundCv=paintGround();rebuildOcc();mascAt=Date.now()+15e3;const now=Date.now();soinAway(now);weekList();const away=(now-s.last)/6e4;
   evAt=now+70e3;const before=S.b.reduce((n,b)=>n+b.st,0);for(const b of S.b)produce(b,now);
   $('title').classList.add('hide');$('ui').classList.remove('hide');homeCam();
   for(let k=0;k<3;k++)spawnVisitor(false);refresh();
@@ -33,9 +33,9 @@ function play(i){
 }
 function boot(data){
   if(data?.slots)data.slots.forEach((v,i)=>{if(v&&!store.get('slot'+i))store.set('slot'+i,v)});
-  $('logo').innerHTML=logoSVG();checkWide();resize();showTitle();installBoot();
+  applyOpt();$('logo').innerHTML=logoSVG();checkWide();resize();showTitle();installBoot();
   if(data?.slot>=0&&store.get('slot'+data.slot))play(data.slot);
-  requestAnimationFrame(frame);setInterval(tick,250);setInterval(save,5000);setInterval(music,200);
+  requestAnimationFrame(frame);setInterval(tick,250);setInterval(save,5000);setInterval(()=>{music();ambiance()},200);
   readLink();
 }
 addEventListener('resize',()=>{checkWide();resize()});addEventListener('hashchange',readLink);

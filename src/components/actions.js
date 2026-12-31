@@ -2,7 +2,7 @@
    10. ACTIONS (boutons)
    ===================================================================== */
 function startPlace(t,id){
-  const s=B[t].s,b=id&&byId(id);pl={t,id:id||0,x:0,y:0,ok:false,paint:t==='chemin'&&!id};if(b){pl.x=b.x;pl.y=b.y}
+  const s=B[t].s,b=id&&byId(id);pl={t,id:id||0,x:0,y:0,ok:false,paint:isDec(t)&&!id};if(b){pl.x=b.x;pl.y=b.y}
   else{ // case libre la plus proche du centre de l'écran
     const[wx,wy]=toWorld(vw/2,vh*.45),[cx,cy]=toCell(wx,wy);let best=1e9;pl.x=clamp(Math.round(cx-s/2),0,N-s);pl.y=clamp(Math.round(cy-s/2),0,N-s);
     for(let x=0;x<=N-s;x++)for(let y=0;y<=N-s;y++){const d=Math.hypot(x+s/2-cx,y+s/2-cy);if(d<best&&canPut(t,0,x,y)){best=d;pl.x=x;pl.y=y}}
@@ -15,19 +15,21 @@ function clearPaths(b){const s=B[b.t].s;S.b=S.b.filter(o=>o===b||o.t!=='chemin'|
 function newBuilding(t,x,y){
   const cost=buildCost(t),dec=isDec(t);if(B[t].craft&&!(S.inv[t]>0))return null;
   if(S.gold<cost){toast("Il n'y a pas assez de pièces d'or.");sfx.no();return null}
-  if(!dec&&works()>=BUILDERS){toast('Tes deux équipes de chantier sont occupées. Attends un peu ou relève un défi !');sfx.no();return null}
-  S.gold-=cost;const b=newB(S.nid++,t,x,y,dec?1:0);S.b.push(b);if(B[t].craft)S.inv[t]--;clearPaths(b);rebuildOcc();if(!dec)startWork(b,B[t].t);save();return b;
+  if(!dec&&works()>=BUILDERS){toast('Tes équipes de chantier sont occupées. Attends un peu ou relève un défi !');sfx.no();return null}
+  S.gold-=cost;const b=newB(S.nid++,t,x,y,dec?1:0);const old=S.b.filter(o=>o.t==='chemin');S.b.push(b);if(B[t].craft)S.inv[t]--;clearPaths(b);undoL.push({id:b.id,t,cost,at:Date.now(),paths:t==='chemin'?[]:old.filter(o=>!S.b.includes(o))});if(undoL.length>60)undoL.shift();rebuildOcc();if(!dec)startWork(b,B[t].t);save();return b;
 }
-function paintPath(x,y){if(x<0||y<0||x>=N||y>=N||occ[x][y])return;if(newBuilding('chemin',x,y)){noise(0,.05,900,.12)}refresh()}
+function paintPath(x,y){if(x<0||y<0||x>=N||y>=N||occ[x][y])return;const t=pl.t;if(newBuilding(t,x,y)){noise(0,.05,900,.12);if(t!=='chemin'){const[a,b]=P(x+.5,y+.5);puff(a,b-8)}if(B[t].craft&&!(S.inv[t]>0)){pl=null;drag=null;toast('Tu as tout posé.')}}refresh()}
 /* Sur téléphone, la carte glisse pour garder le bâtiment visible au-dessus de son panneau */
-function select(b){sel=b.id;buildOpen=false;refresh();if(vw<=820||vh<=480){const s=B[b.t].s,[x,y]=P(b.x+s/2,b.y+s/2),top=60,h=$('sel').getBoundingClientRect().top;glide={x,y:clamp(y+(vh/2-(top+Math.max(h,top+60))/2)/cam.z-20,-40,1090)}}}
+function select(b){sel=b.id;buildOpen=false;pops.set(b.id,T);refresh();if(vw<=820||vh<=480){const s=B[b.t].s,[x,y]=P(b.x+s/2,b.y+s/2),top=60,h=$('sel').getBoundingClientRect().top;glide={x,y:clamp(y+(vh/2-(top+Math.max(h,top+60))/2)/cam.z-20,-40,N*TH*2+322)}}}
 const ACT={
+  infos(){infoId=sel;const b=byId(sel);if(b)openModal(`${B[b.t].n}${isDec(b.t)?'':` : niveau ${b.l}`}`,infosHTML,{kind:'infos',w:'680px'})},
+  chantiers(){const l=S.b.filter(b=>b.up);if(l.length){select(l[0])}else toast(`${BUILDERS} équipes de chantier libres. Construis ou améliore quelque chose !`)},
   qfold(){$('quests').classList.toggle('open');refresh()},
   'sel-hq'(){select(S.b.find(b=>b.t==='hq'))},
   build(){buildOpen=true;sel=null;refresh()},'close-build'(){buildOpen=false;refresh()},unsel(){sel=null;refresh()},
   tab(a){tab=a;refresh();$('tray').scrollLeft=0},
   pick(t){const why=buildLock(t);if(why){toast(why);sfx.no();return}if(S.gold<buildCost(t)){toast(`Il faut ${fmt(buildCost(t))} pièces d'or.`);sfx.no();return}
-    if(!isDec(t)&&works()>=BUILDERS){toast('Tes deux équipes de chantier sont occupées.');sfx.no();return}startPlace(t)},
+    if(!isDec(t)&&works()>=BUILDERS){toast('Tes équipes de chantier sont occupées.');sfx.no();return}startPlace(t)},
   'place-ok'(){
     if(!pl.ok){sfx.no();return}
     if(pl.id){const b=byId(pl.id);b.x=pl.x;b.y=pl.y;clearPaths(b);rebuildOcc();sfx.build();sel=b.id;pl=null;save();refresh();return}
@@ -76,10 +78,11 @@ const ACT={
   'vip-ok'(){const v=S.vip;if(!v||VIPS[v.k].c(v)<v.m){sfx.no();toast('Il manque encore quelque chose pour ce visiteur.');return}const g=gain('gold',v.g),h=gain('hearts',v.h);S.st.vip++;S.vip=null;S.vipAt=Date.now()+75e3;sfx.fanfare();const b=first('accueil'),[x,y]=bubblePos(b);fly('coin',x,y,'p-gold',9);toast(`Coffre VIP : +${fmt(g)} or, +${h} cœurs !`,1);closeModal();save();refresh()},
   'vip-skip'(){S.vip=null;S.vipAt=Date.now()+20e3;save();refresh()},
   pet(id){const a=S.a.find(x=>x.id===+id);if(!a)return;if(hug(a))toast(`${a.n} adore ! Amitié ${a.am} %, +1 cœur`,1);refresh();const i=$("aimg");i?.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.080)'},{transform:'none'}],{duration:CALM?1:420})},
-  wild(id){const a=S.a.find(x=>x.id===+id);ask(`Relâcher ${a.n} ?`,`${a.n} est en pleine forme et peut retrouver la vie sauvage. Sa place sera libérée et tu gagneras 10 cœurs. Il ne reviendra pas.`,'Bon voyage !',()=>{S.a=S.a.filter(x=>x!==a);pets.delete(a.id);gain('hearts',10);sfx.fanfare();closeModal();toast(`${a.n} est libre. Merci pour tout !`,1);save();refresh()})},
+  wild(id){const a=S.a.find(x=>x.id===+id);ask(`Relâcher ${a.n} ?`,`${a.n} est en pleine forme et peut retrouver la vie sauvage. Sa place sera libérée. Tu gagnes 10 cœurs et ${S.nb<NAT_MAX?`+${Math.min(NAT_MAX-S.nb,AN[a.sp].r+1)} % d'or pour toujours dans tes enclos (${S.nb} % pour l'instant, ${NAT_MAX} % au plus)`:"la gratitude de la nature (bonus d'or déjà au maximum)"}. Il ne reviendra pas.`,'Bon voyage !',()=>{if(!S.a.includes(a))return;S.a=S.a.filter(x=>x!==a);pets.delete(a.id);S.nat++;S.nb=Math.min(NAT_MAX,S.nb+AN[a.sp].r+1);gain('hearts',10);sfx.fanfare();closeModal();toast(`${a.n} est libre. Bonus nature : +${S.nb} % d'or !`,1);save();refresh()})},
   quest(id){
     const q=QUESTS.find(q=>q.id===id),[v,m]=q.v(S);
     if(v>=m){if(S.q.includes(id))return;S.q.push(id);const w=[];if(q.g)w.push(`+${fmt(gain('gold',q.g))} or`);if(q.f)w.push(`+${fmt(gain('food',q.f))} nourriture`);if(q.h)w.push(`+${gain('hearts',q.h)} cœurs`);sfx.done();toast('Objectif réussi : '+w.join(', '),1);save();refresh();return}
+    if(HOWTO[id])toast(HOWTO[id]+'.');
     if(!q.go){toast('Touche les visiteurs qui ont un cœur au-dessus de la tête.');return}
     const[k,a]=q.go.split(':');if(k==='build'){tab=a;ACT.build()}else if(k!=="sel"&&ACT[k])ACT[k]();else if(k==='album')openAlbum();else{const b=S.b.find(b=>b.t===a);if(b){const s=B[a].s,[x,y]=P(b.x+s/2,b.y+s/2);cam.x=x;cam.y=y+40;clampCam();select(b)}else{tab=isEnc(a)?'enc':'bat';ACT.build()}}
   },
@@ -97,10 +100,11 @@ const ACT={
   play(i){play(+i)},
   create(i){newSlot=+i;avatar='renard';openModal('Nouveau Zooland',createHTML,{kind:'create',w:'520px'});$('sname').addEventListener('keydown',e=>{if(e.key==='Enter')ACT['create-ok']()})},
   avatar(k){const v=$('sname').value;avatar=k;sfx.cry(k);for(const b of document.querySelectorAll('.avs button'))b.classList.toggle('on',b.dataset.a===k);$('sname').value=v},
-  'create-ok'(){const n=$('sname').value.trim().slice(0,20)||'Mon sanctuaire';store.set('slot'+newSlot,JSON.stringify(newState(n,avatar)));closeModal();play(newSlot);openModal('Bienvenue !',`<div class="center"><img src="${animalURL(avatar)}" alt="" width="120" height="120"><p>Des animaux ont besoin de toi ! Suis la main : elle te montre comment ouvrir ton sanctuaire et sauver ton premier animal.</p><button class="btn coral" data-act="close">C'est parti !</button></div>`,{w:'480px'})},
+  'create-ok'(){const n0=newAge,n=$('sname').value.trim().slice(0,20)||'Mon sanctuaire';store.set('slot'+newSlot,JSON.stringify(Object.assign(newState(n,avatar),{age:n0})));if(!n0)setOpt('voix',1);closeModal();play(newSlot);openModal('Bienvenue !',`<div class="center"><img src="${animalURL(avatar)}" alt="" width="120" height="120"><p>Des animaux ont besoin de toi ! Suis la main : elle te montre comment ouvrir ton sanctuaire et sauver ton premier animal.</p><button class="btn coral" data-act="close">C'est parti !</button></div>`,{w:'480px'})},
   bio(z){if(S.bio.includes(z)||!bioDone(z))return;S.bio.push(z);S.inv.trophee=(S.inv.trophee||0)+1;const g=gain('gold',bioGold(z));gain('hearts',15);sfx.fanfare();toast(`Biome ${BIO[z]} complété : +${fmt(g)} or, +15 cœurs et un trophée à poser !`,1);save();openAlbum()},
   erase(i){const s=readSlot(+i);ask('Effacer cette partie ?',`« ${s?s.name:'Ce sanctuaire'} » sera supprimé pour toujours, avec tous ses animaux.`,'Effacer',()=>{store.del('slot'+i);store.del('bak'+i);closeModal();showTitle()})}
 };
-let newSlot=0,avatar='renard';
-const createHTML=`<div class="center"><label for="sname">Nom de ton parc</label><input type="text" id="sname" maxlength="20" placeholder="Le refuge de Léa"><p>Choisis ta mascotte</p><div class="avs">${['renard','panda','pingouin','lapin','tortue','lion'].map((k,i)=>`<button data-act="avatar" data-a="${k}" class="${i?'':'on'}" aria-label="${AN[k].n}"><img src="${animalURL(k)}" alt=""></button>`).join('')}</div><button class="btn coral" data-act="create-ok">Créer mon Zooland</button></div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!['answer','avatar','lane','mute'].includes(b.dataset.act))sfx.click();ACT[b.dataset.act]?.(b.dataset.a)}else if(e.target===$('modal')&&['info','album','missions','family','save','animal','kitchen','workshop','garage','vip','skins','menu','gift','fete','opts','snap'].includes(modalKind))closeModal()});
+let newSlot=0,avatar='renard',newAge=2;
+const ageHTML=(v,act)=>`<div class="choices">${AGES.map((a,i)=>`<button class="btn ${v===i?'coral':'plain'}" data-act="${act}" data-a="${i}">${a.n}</button>`).join('')}</div>`;
+const createHTML=`<div class="center"><label for="sname">Nom de ton parc</label><input type="text" id="sname" maxlength="20" placeholder="Le refuge de Léa"><p>Choisis ta mascotte</p><div class="avs">${['renard','panda','pingouin','lapin','tortue','lion'].map((k,i)=>`<button data-act="avatar" data-a="${k}" class="${i?'':'on'}" aria-label="${AN[k].n}"><img src="${animalURL(k)}" alt=""></button>`).join('')}</div><p>Qui joue ? Les mini-jeux s'adaptent.</p><div id="ages">${ageHTML(2,'n-age')}</div><button class="btn coral" data-act="create-ok">Créer mon Zooland</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!['answer','avatar','lane','mute','n-age'].includes(b.dataset.act))sfx.click();ACT[b.dataset.act]?.(b.dataset.a)}else if(e.target===$('modal')&&['info','album','missions','family','save','animal','kitchen','workshop','garage','vip','skins','menu','gift','fete','opts','snap','infos','toys','etoiles','defis','legendes','amis','tutoinst'].includes(modalKind))closeModal()});

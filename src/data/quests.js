@@ -42,6 +42,13 @@ const QUESTS=[
   {id:'enc7',n:'Ouvre 7 biomes',go:'build:enc',g:1800,h:25,v:S=>[ENC.filter(t=>cnt(S,t)).length,7]},
   {id:'leg',n:'Sauve un animal Légendaire',go:'missions',g:2000,h:30,v:S=>[foundR(S,3),1]},
   {id:'hq5',n:'Améliore le Pavillon niv. 5',go:'sel:hq',g:4000,f:600,v:S=>[hqL(S),5]},
+  {id:'shop',n:'Construis un Glacier',go:'build:bat',g:300,h:5,v:S=>[cnt(S,'glacier'),1]},
+  {id:'toy',n:'Offre un jouet à un enclos',go:'sel:foret',g:250,h:5,v:S=>[S.b.filter(b=>b.j).length,1]},
+  {id:'star3',n:'Obtiens 3 étoiles de parc',go:'etoiles',g:1200,h:15,v:S=>[S.et,3]},
+  {id:'leg1',n:'Accueille un animal de légende',go:'legendes',g:3000,h:40,v:S=>[S.a.filter(a=>AN[a.sp].b==='legende').length,1]},
+  {id:'hq6',n:"Agrandis l'île : Pavillon niv. 6",go:'sel:hq',g:6000,f:800,v:S=>[hqL(S),6]},
+  {id:'hq8',n:'Améliore le Pavillon niv. 8',go:'sel:hq',g:12000,f:1200,v:S=>[hqL(S),8]},
+  {id:'hq10',n:'Améliore le Pavillon niv. 10',go:'sel:hq',g:30000,f:3000,h:200,v:S=>[hqL(S),10]},
   {id:'all',n:'Rencontre toutes les espèces',go:'album',g:9000,f:900,h:100,v:S=>[SPS.filter(k=>S.al[k]).length,SPS.length]}
 ];
 /* Objectifs partagés : t = total de tous les profils de la famille */
@@ -55,3 +62,6 @@ const FAMILY=[
   {id:'f35r',n:'Rencontrer 35 races différentes',k:'races',m:35,g:5000,h:60},
   {id:'fb',n:'Voir naître 10 bébés en famille',k:'births',m:10,g:2500,h:30}
 ];
+/* Une phrase simple pour réussir chaque objectif */
+const HOWTO={jardin:'Construire, onglet Bâtiments',foret:'Construire, onglet Enclos',clin:'Construire, onglet Bâtiments',r1:'Missions, puis soigne-le à la Clinique',garage:'Construire, onglet Bâtiments',gold:"Touche la pièce au-dessus d'un enclos",acc:'Construire, onglet Bâtiments',calin:'Touche un animal, puis Caresser',r2:'Missions, puis la Clinique',dec:'Construire, onglet Décorations',treat:'Cuisine à la Ferme, puis touche un animal',hq2:"Gagne de l'or et des cœurs, puis touche le Pavillon",enc2:"Construire, un autre type d'enclos",silo:'Construire, onglet Bâtiments',atel:'Construire, onglet Bâtiments',cos:"Fabrique un accessoire à l'Atelier, puis touche un animal",up2:'Touche un enclos, puis Niveau 2',team:'Garage, Mon équipe, puis Niv. 2',photo:'Menu, Photo',r5:'Missions, puis la Clinique',vip:"Touche l'Accueil, puis Demande VIP",feed:"Touche la gamelle au-dessus d'un enclos",hq3:'Soigne des animaux pour gagner des cœurs',bebe:'Deux animaux de la même espèce, heureux, et une place libre',race:'Sauve des animaux : certains ont une race rare',epic:'Missions dans les zones délicates',skin:"Fabrique un skin à l'Atelier, puis touche un enclos",enc4:"Construire, d'autres types d'enclos",r12:'Missions, puis la Clinique',joy:'Pose des décorations',hq4:'Des cœurs et beaucoup d’or, puis le Pavillon',enc7:"Construire, d'autres types d'enclos",leg:'Missions, animaux légendaires',hq5:'Des cœurs et beaucoup d’or, puis le Pavillon',shop:'Construire, onglet Bâtiments',toy:'Touche un enclos, puis Jouets',star3:'Menu, Mes étoiles : regarde ce qui manque',leg1:'Menu, Légendes : suis une histoire',hq6:'Améliore le Pavillon',hq8:'Améliore le Pavillon',hq10:'Améliore le Pavillon',all:'Regarde ton Carnet : il manque qui ?'};
+QUESTS.splice(12,0,QUESTS.splice(QUESTS.findIndex(q=>q.id==='toy'),1)[0]);QUESTS.splice(15,0,QUESTS.splice(QUESTS.findIndex(q=>q.id==='shop'),1)[0]);QUESTS.splice(29,0,QUESTS.splice(QUESTS.findIndex(q=>q.id==='star3'),1)[0]);

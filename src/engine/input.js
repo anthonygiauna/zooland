@@ -1,7 +1,7 @@
 /* =====================================================================
    11. COMMANDES SUR LA CARTE (souris, tactile, clavier)
    ===================================================================== */
-const ptr=new Map();let drag=null,pinch=0;
+const ptr=new Map();let drag=null,pinch=0,pinC=null;
 function pickBuilding(wx,wy){
   const L=S.b.filter(b=>b.t!=='chemin').sort((a,b)=>b.x+b.y+B[b.t].s-(a.x+a.y+B[a.t].s));
   for(const b of L)for(let z=0;z<=(b.l?B[b.t].z:12);z+=8){const[x,y]=toCell(wx,wy+z),s=B[b.t].s;if(x>=b.x&&y>=b.y&&x<b.x+s&&y<b.y+s)return b}
@@ -25,26 +25,33 @@ function tap(sx,sy){
     if(k&&!hit.up){if(k==='care'&&onB){openCare(patients()[0].id);return}if(k==='bowl'&&onB){feed(hit);return}if(k==='broom'&&onB){clean(hit);return}if(k==='chest'&&onB){ACT.vip();return}if((k==='coin'||k==='food')&&onB){collect(hit);return}}
     sfx.click();if(isEnc(hit.t)&&inside(hit).length)sfx.cry(pick(inside(hit)).sp);select(hit);return}
   if(sel||buildOpen){sel=null;buildOpen=false;refresh()}
+  const w=vis.find(v=>v.want&&near(...P(v.x,v.y).map((q,i)=>i?q-24*v.s:q),20));if(w)toast(S.b.some(b=>b.t===w.want&&b.l)?`Ce visiteur cherche ${SHOPS[w.want].w}. Il va à la boutique !`:`Ce visiteur a envie d'${SHOPS[w.want].w}. Construis : ${B[w.want].n} !`);
 }
 world.addEventListener('pointerdown',e=>{
-  if(slot<0&&!visit)return;glide=null;try{world.setPointerCapture(e.pointerId)}catch(_){}
-  ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null;return}
+  if(slot<0&&!visit)return;glide=vel=zGoal=null;try{world.setPointerCapture(e.pointerId)}catch(_){}
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);pinC=[(a[0]+b[0])/2,(a[1]+b[1])/2];drag=null;return}
   if(ptr.size>2)return;
-  drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,ghost:false};
+  drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,ghost:false,tr:[]};
+  // bâtiment déjà choisi : on le glisse directement, comme un vrai jouet
+  if(!pl&&sel&&slot>=0&&!photo){const b=byId(sel),[x,y]=toCell(...toWorld(e.clientX,e.clientY)),s=b?B[b.t].s:0;if(b&&x>b.x&&y>b.y&&x<b.x+s&&y<b.y+s)drag.lift={id:b.id,dx:x-b.x,dy:y-b.y}}
   if(pl){const[x,y]=toCell(...toWorld(e.clientX,e.clientY)),s=B[pl.t].s;if(pl.paint){drag.paint=true;drag.last=[x,y];paintPath(Math.floor(x),Math.floor(y))}else if(x>pl.x-.4&&y>pl.y-.4&&x<pl.x+s+.4&&y<pl.y+s+.4)Object.assign(drag,{ghost:true,dx:x-pl.x,dy:y-pl.y})}
 });
 world.addEventListener('pointermove',e=>{
   if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);pinch=d;return}
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinC){cam.x-=(m[0]-pinC[0])/cam.z;cam.y-=(m[1]-pinC[1])/cam.z;clampCam()}pinC=m;pinch=d;return}
   if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8)drag.moved=true;if(!drag.moved)return;
+  if(drag.lift){const l=drag.lift;drag.lift=null;startPlace(byId(l.id).t,l.id);Object.assign(drag,{ghost:true,auto:true,dx:l.dx,dy:l.dy});sfx.click();vib(12)}
   if(drag.paint||drag.ghost){const[x,y]=toCell(...toWorld(e.clientX,e.clientY));if(!pl)return;if(drag.paint){ // relie les points : un doigt rapide ne laisse pas de trou
       const[a,b]=drag.last||[x,y],n=Math.ceil(Math.max(Math.abs(x-a),Math.abs(y-b))*3)||1;for(let i=1;i<=n;i++)paintPath(Math.floor(a+(x-a)*i/n),Math.floor(b+(y-b)*i/n));drag.last=[x,y]}else{const s=B[pl.t].s;pl.x=clamp(Math.round(x-drag.dx),0,N-s);pl.y=clamp(Math.round(y-drag.dy),0,N-s);const o=pl.ok;checkPlace();if(o!==pl.ok)refresh()}return}
-  cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam();
+  cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam();drag.tr.push([performance.now(),e.clientX,e.clientY]);if(drag.tr.length>6)drag.tr.shift();
 });
-function up(e){if(!ptr.delete(e.pointerId))return;if(drag&&!drag.moved&&!drag.paint&&!drag.ghost&&e.type==='pointerup')tap(e.clientX,e.clientY);drag=null;pinch=0}
+function up(e){if(!ptr.delete(e.pointerId))return;if(drag&&!drag.moved&&!drag.paint&&!drag.ghost&&e.type==='pointerup')tap(e.clientX,e.clientY);
+  if(drag?.auto&&pl){if(pl.ok)ACT['place-ok']();else toast('Cet endroit est pris : glisse-le ailleurs, ou touche Annuler.')}
+  else if(drag?.moved&&!drag.paint&&!drag.ghost&&drag.tr.length>1){const[a,b]=[drag.tr[0],drag.tr.at(-1)],dt=(b[0]-a[0])/1e3,now=performance.now();if(dt>.01&&now-b[0]<60){const v={x:-(b[1]-a[1])/dt/cam.z,y:-(b[2]-a[2])/dt/cam.z},m=Math.hypot(v.x,v.y)*cam.z,k=Math.min(1,2600/m);if(m>120&&!CALM)vel={x:v.x*k,y:v.y*k}}}
+  drag=null;pinch=0}
 world.addEventListener('pointerup',up);world.addEventListener('pointercancel',up);
 function zoomAt(x,y,k){const[a,b]=toWorld(x,y);cam.z=clamp(cam.z*k,zMin(),2.200);const[c,d]=toWorld(x,y);cam.x+=a-c;cam.y+=b-d;clampCam()}
-world.addEventListener('wheel',e=>{e.preventDefault();if(slot>=0||visit)zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0012))},{passive:false});
+world.addEventListener('wheel',e=>{e.preventDefault();if(slot>=0||visit){vel=null;zGoal={x:e.clientX,y:e.clientY,z:clamp((zGoal?.z||cam.z)*Math.exp(-e.deltaY*.0016),zMin(),2.200)}}},{passive:false});
 world.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keyup',e=>{if(e.key===' '&&jeep)jeep.hold=false});
 addEventListener('keydown',e=>{

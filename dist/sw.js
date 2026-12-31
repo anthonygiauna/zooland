@@ -1,6 +1,6 @@
 // Le jeu marche sans internet une fois ouvert une première fois.
 // Réseau d'abord (les mises à jour arrivent tout de suite), copie gardée en secours.
-const CACHE = 'zooland-70069ee0a0';
+const CACHE = 'zooland-715f58f975';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('zooland-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

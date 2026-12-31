@@ -13,6 +13,13 @@ const B={
   ferme:{n:'Enclos Ferme',s:3,z:12,cat:'enc',cost:300,ub:280,max:[0,1,1,1,1],h:15,t:8,d:'Bottes de foin, grange rouge et bain de boue.'},
   ocean:{n:'Enclos Océan',s:3,z:12,cat:'enc',cost:2600,ub:750,max:[0,0,0,1,1],h:200,t:12,d:'Un grand bassin bleu et ses coraux.'},
   volcan:{n:'Enclos Volcan',s:3,z:12,cat:'enc',cost:4500,ub:950,max:[0,0,0,0,1],h:350,t:14,d:'Roche noire, vapeur et source chaude.'},
+  montagne:{n:'Enclos Montagne',s:3,z:12,cat:'enc',cost:7000,ub:1200,max:[0,0,0,0,0,1],h:0,t:14,d:'Rochers, neige et air pur.'},
+  voliere:{n:'Grande volière',s:3,z:12,cat:'enc',cost:9000,ub:1400,max:[0,0,0,0,0,0,1],h:0,t:16,d:'Un grand dôme et des branches fleuries.'},
+  nocturne:{n:'Enclos Nocturne',s:3,z:12,cat:'enc',cost:12000,ub:1700,max:[0,0,0,0,0,0,0,1],h:0,t:16,d:'Champignons lumineux et lanternes douces.'},
+  legende:{n:'Jardin des légendes',s:3,z:12,cat:'enc',cost:1500,ub:700,max:[0,0,1],h:0,t:12,d:'Arc-en-ciel et cristaux. Seules les légendes y viennent.'},
+  glacier:{n:'Glacier',s:2,z:56,cat:'bat',cost:180,up:[300,900,2400,5000],max:[0,1],h:0,t:6,d:'Une glace pour chaque visiteur qui a chaud.'},
+  souvenirs:{n:'Boutique de souvenirs',s:2,z:56,cat:'bat',cost:350,up:[400,1100,2800,5600],max:[0,1],h:0,t:7,d:'Ballons et peluches à rapporter.'},
+  resto:{n:'Restaurant',s:2,z:60,cat:'bat',cost:800,up:[600,1500,3500,7000],max:[0,0,1],h:0,t:8,d:'De bons petits plats, tous végétariens.'},
   jardin:{n:'Ferme à baies et cuisine',s:2,z:14,cat:'bat',cost:80,up:[120,350,900,2200],max:[1,2,3,3,3],h:0,t:5,d:'Produit de la nourriture et prépare des friandises.'},
   clinique:{n:'Clinique vétérinaire',s:2,z:60,cat:'bat',cost:80,up:[300,900,2500,5000],max:[1,1,1,1,1],h:0,t:6,d:'On y soigne les animaux secourus.'},
   garage:{n:"Garage d'expédition",s:2,z:56,cat:'bat',cost:100,up:[250,800,2200,4800],max:[1,1,1,1,1],h:0,t:6,d:"Compose ton équipe et choisis l'équipement."},
@@ -44,7 +51,7 @@ const B={
   trophee:{n:'Trophée du biome',s:1,z:44,cat:'dec',cost:0,joy:7,craft:9,sea:'album'}
 };
 const TYPES=Object.keys(B);
-const ENC=['foret','ferme','savane','marais','lagon','banquise','jungle','ocean','volcan'];
+const ENC=['foret','ferme','savane','marais','lagon','banquise','jungle','ocean','volcan','montagne','voliere','nocturne','legende'];
 /* Skins d'enclos : j = points de bonheur */
 const SKINS=[{n:'Bois',j:0},{n:'Cascade',j:8,g:500,l:2},{n:'Sanctuaire doré',j:15,g:3000,l:4}];
 /* Thèmes saisonniers de toute l'île */

@@ -10,24 +10,28 @@ const store={
 };
 let S=null, slot=-1;               // partie en cours, -1 = décor de l'accueil
 
-const newB=(id,t,x,y,l,now=Date.now())=>({id,t,x,y,l,up:null,st:0,last:now,fed:0,cl:now,sk:0,f:0,job:null,nb:0});
+const newB=(id,t,x,y,l,now=Date.now())=>({id,t,x,y,l,up:null,st:0,last:now,fed:0,cl:now,sk:0,f:0,job:null,nb:0,j:''});
+/* L'île passe de 16 à 20 cases de côté au niveau 6 du Pavillon */
+const gridOf=l=>l>=6?20:16, maxL=t=>t==='hq'?10:5;
+function setGrid(){N=gridOf(hqL(S));BUILDERS=hqL(S)>=6?3:2}
 const newA=(id,sp,ra,o={})=>({id,sp,ra,n:'',e:0,h:0,star:1,hb:0,cos:'',bo:0,bk:1,ne:0,am:0,pt:0,...o});
 function newState(name,av){
   const now=Date.now();
-  const s={v:2,name,av,gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
+  const s={v:3,name,av,age:2,gu:1,vu:0,et:0,nat:0,nb:0,leg:{},wk:{w:'',b:{},d:[]},sv:[],ami:[],code:newCode(),gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
     tr:{baies:1,poisson:1,feuille:1},inv:{},cos:[],sk:[0],own:['ete'],th:'ete',
-    hero:{vet:1,ranger:1,bota:1,masc:0},team:['vet'],gear:'kit',vip:null,vipAt:now,
-    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0},
+    hero:{vet:1,ranger:1,bota:1,masc:0,soin:0},team:['vet'],gear:'kit',vip:null,vipAt:now,
+    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0},
     tu:1,ex:now,gd:{n:0,d:''},sea:{},bio:[],gf:[],vd:'',last:now};
-  s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<N-8;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
+  s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<8;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
   return s;
 }
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
 /* Vérifie et répare une sauvegarde (y compris un fichier importé) */
 function normalize(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.b)||!Array.isArray(o.a))return null;
   const now=Date.now(), num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d, int=(v,a,b,d)=>Math.round(num(v,a,b,d)), arr=v=>Array.isArray(v)?v:[], has=(m,k)=>typeof k==='string'&&Object.hasOwn(m,k);
   const s=newState(String(o.name||'Mon Zooland').slice(0,20),has(AN,o.av)?o.av:'renard');
-  s.b=[];const used=new Set(), ids=new Set();let hq=0;
+  s.b=[];const used=new Set(), ids=new Set(), N=gridOf(int(o.b.find(b=>b?.t==='hq')?.l,0,10,1));let hq=0;
   const time=(u)=>{const dur=num(u.dur,1e3,12e4,1e4);return{dur,end:Math.min(u.end,now+dur)}};
   for(const b of o.b){
     if(!b||!has(B,b.t)||(b.t==='hq'&&hq++))continue;
@@ -35,8 +39,8 @@ function normalize(o){
     for(let i=0;i<d.s;i++)for(let j=0;j<d.s;j++)cells.push((x+i)*N+y+j);
     if(cells.some(c=>used.has(c))||ids.has(b.id)||!Number.isInteger(b.id)){if(b.t==='hq')return null;continue}
     cells.forEach(c=>used.add(c));ids.add(b.id);
-    const l=int(b.l,0,5,1), up=b.up&&Number.isFinite(b.up.end)&&l<5?time(b.up):null, n=newB(b.id,b.t,x,y,l===0&&!up?1:l,now);
-    Object.assign(n,{up,st:num(b.st,0,1e6,0),last:num(b.last,0,now,now),fed:num(b.fed,0,now+FED,0),cl:num(b.cl,0,now,now),sk:isEnc(b.t)?int(b.sk,0,2,0):0,f:b.f?1:0,nb:isEnc(b.t)?num(b.nb,0,NEST,0):0});
+    const l=int(b.l,0,maxL(b.t),1), up=b.up&&Number.isFinite(b.up.end)&&l<maxL(b.t)?time(b.up):null, n=newB(b.id,b.t,x,y,l===0&&!up?1:l,now);
+    Object.assign(n,{up,st:num(b.st,0,1e6,0),last:num(b.last,0,now,now),fed:num(b.fed,0,now+FED,0),cl:num(b.cl,0,now,now),sk:isEnc(b.t)?int(b.sk,0,2,0):0,f:b.f?1:0,j:isEnc(b.t)&&typeof b.j==='string'?Object.keys(TOYS).filter(k=>b.j.includes(k)).join(''):'',nb:isEnc(b.t)?num(b.nb,0,NEST,0):0});
     if(b.job&&Number.isFinite(b.job.end)&&validJob(b.t,b.job.k))n.job={k:b.job.k,...time(b.job)};
     s.b.push(n);
   }
@@ -59,7 +63,12 @@ function normalize(o){
   for(const k in TREATS)s.tr[k]=int(o.tr?.[k],0,999,0);
   for(const k of TYPES)if(B[k].craft&&Number.isFinite(o.inv?.[k])&&o.inv[k]>0)s.inv[k]=int(o.inv[k],0,99,0);
   s.cos=Object.keys(COS).filter(k=>arr(o.cos).includes(k));s.sk=[0,1,2].filter(i=>!i||arr(o.sk).includes(i));s.own=Object.keys(THEMES).filter(k=>k==='ete'||arr(o.own).includes(k));if(s.own.includes(o.th))s.th=o.th;
-  for(const k of['vet','ranger','bota'])s.hero[k]=int(o.hero?.[k],1,5,1);s.hero.masc=int(o.hero?.masc,0,5,0);
+  for(const k of['vet','ranger','bota'])s.hero[k]=int(o.hero?.[k],1,5,1);s.hero.masc=int(o.hero?.masc,0,5,0);s.hero.soin=int(o.hero?.soin,0,5,0);
+  s.age=int(o.age,0,2,2);s.gu=int(o.gu,0,9,0);s.et=int(o.et,0,5,0);s.vu=int(o.vu,0,999,o.al&&typeof o.al==="object"?Object.keys(o.al).length:0);s.nat=int(o.nat,0,1e5,0);s.nb=int(o.nb,0,NAT_MAX,0);if(typeof o.code==='string'&&/^[A-Z2-9]{8}$/.test(o.code))s.code=o.code;
+  for(const k in LEG)if(Number.isFinite(o.leg?.[k]))s.leg[k]=int(o.leg[k],0,4,0);
+  s.sv=TALK.map(t=>t[0]).filter(k=>arr(o.sv).includes(k));
+  if(o.wk&&/^\d{4}-\d{2}-\d{2}$/.test(o.wk.w)){s.wk.w=o.wk.w;for(const k in s.st)if(Number.isFinite(o.wk.b?.[k]))s.wk.b[k]=num(o.wk.b[k],0,1e6,0);s.wk.d=[0,1,2,3].filter(i=>arr(o.wk.d).includes(i))}
+  s.ami=arr(o.ami).filter(f=>f&&typeof f.d==='string'&&/^[zj][\w-]{1,30000}$/.test(f.d)&&typeof f.c==='string'&&/^[A-Z2-9]{8}$/.test(f.c)).slice(0,12).map(f=>({c:f.c,n:String(f.n||'Ami').slice(0,20),v:has(AN,f.v)?f.v:'renard',l:int(f.l,1,10,1),k:int(f.k,0,999,0),et:int(f.et,0,5,0),at:num(f.at,0,now,now),d:f.d}));
   const hl=hqL(s);s.team=Object.keys(HERO).filter(k=>arr(o.team).includes(k)).slice(0,Math.min(3,hl));if(!s.team.length)s.team=['vet'];if(has(GEAR,o.gear))s.gear=o.gear;
   const v=o.vip;if(v&&has(VIPS,v.k)&&Number.isFinite(v.m)&&(v.k!=='bio'||has(BIO,v.a)))s.vip={k:v.k,a:v.k==='bio'?v.a:v.k==='rar'?int(v.a,1,3,1):0,m:int(v.m,1,100,1),g:num(v.g,0,1e5,100),h:num(v.h,0,500,3)};
   s.tu=o.tu===1&&s.st.rescued<2?1:0;s.ex=num(o.ex,0,now,now);s.gd={n:int(o.gd?.n,0,1e5,0),d:String(o.gd?.d||'').slice(0,10)};
@@ -86,7 +95,7 @@ const validJob=(t,k)=>!!jobInfo(k)&&(String(k).startsWith('tr:')?t==='jardin':t=
 
 /* ---------- Calculs dérivés ---------- */
 let occ=[];                         // occupation de la grille
-function rebuildOcc(){occ=Array.from({length:N},()=>Array(N).fill(null));for(const b of S.b)for(let i=0;i<B[b.t].s;i++)for(let j=0;j<B[b.t].s;j++)occ[b.x+i][b.y+j]=b}
+function rebuildOcc(){setGrid();occ=Array.from({length:N},()=>Array(N).fill(null));for(const b of S.b)for(let i=0;i<B[b.t].s;i++)for(let j=0;j<B[b.t].s;j++)occ[b.x+i][b.y+j]=b}
 const byId=id=>S.b.find(b=>b.id===id);
 const first=t=>S.b.find(b=>b.t===t&&b.l);
 const lvlOf=t=>first(t)?.l||0;
@@ -117,10 +126,15 @@ function sellWhy(b){
 const propre=(b,now=Date.now())=>clamp(1-(now-b.cl)/CLEAN,0,1);
 /* Duos d'amis et familles (même espèce) réunis dans un enclos */
 function bonds(b){const sp=inside(b).map(a=>a.sp),u=[...new Set(sp)],o=[];u.forEach((k,i)=>{for(const m of u.slice(i+1))if(AN[k].amis.includes(m)||AN[m].amis.includes(k))o.push(`${AN[k].n} et ${AN[m].n}`);if(sp.filter(x=>x===k).length>1)o.push(`Famille ${AN[k].n}`)});return o}
+/* Besoins propres à l'espèce : espace, compagnie, jouet préféré */
+function needs(a,b=byId(a.e)){
+  const[c,t]=WISH[a.sp],lv=Math.min(3,AN[a.sp].r+1),n=b?inside(b).length:0;
+  return[[`Espace : enclos niv. ${lv}`,!!b&&b.l>=lv],[c==='g'?'Compagnie : au moins un copain':'Compagnie : deux animaux au plus',c==='g'?n>1:n>0&&n<3],[`Jouet : ${TOYS[t].n}`,!!b&&b.j.includes(t)]];
+}
 /* Bonheur d'un enclos, de 0 à 100 */
 function mood(b,fed=b.fed>Date.now()){
   const l=inside(b);if(!l.length)return 0;const now=Date.now();
-  return Math.round(clamp(20+(fed?30:0)+20*propre(b)+Math.min(16,bonds(b).length*8)+SKINS[b.sk].j+Math.min(16,l.reduce((n,a)=>n+(raceOf(a).j||0)+(a.cos?3:0)+(a.bo>now?6:0),0)),0,100));
+  return Math.round(clamp(12+(fed?30:0)+20*propre(b)+18*l.reduce((n,a)=>n+needs(a,b).filter(x=>x[1]).length,0)/(3*l.length)+Math.min(16,bonds(b).length*8)+SKINS[b.sk].j+Math.min(16,l.reduce((n,a)=>n+(raceOf(a).j||0)+(a.cos?3:0)+(a.bo>now?6:0),0)),0,100));
 }
 /* Production par minute */
 function rate(b,fed=b.fed>Date.now()){
@@ -128,13 +142,14 @@ function rate(b,fed=b.fed>Date.now()){
   if(b.t==='hq')return 10*b.l;
   if(b.t==='accueil')return ACC_RATE[b.l-1]*(1+joy()/100);
   if(b.t==='jardin')return GARD_RATE[b.l-1];
-  if(isEnc(b.t)){const now=Date.now();return inside(b).reduce((n,a)=>n+R_GOLD[AN[a.sp].r]*(1+(raceOf(a).g||0)/100)*(a.bo>now?a.bk:1)*(a.ne?.5:1)*(1+a.am/500),0)*(1+.25*(b.l-1))*(1+joy()/100)*(.45+.8*mood(b,fed)/100)}
+  if(isShop(b.t))return SHOP_RATE[b.l-1]*(1+joy()/100);
+  if(isEnc(b.t)){const now=Date.now();return inside(b).reduce((n,a)=>n+R_GOLD[AN[a.sp].r]*(1+(raceOf(a).g||0)/100)*(a.bo>now?a.bk:1)*(a.ne?.5:1)*(1+a.am/500),0)*(1+.25*(b.l-1))*(1+joy()/100)*(1+S.nb/100)*(.45+.8*mood(b,fed)/100)}
   return 0;
 }
-const capOf=b=>{const i=Math.max(0,b.l-1);return b.t==='hq'?40*b.l:b.t==='jardin'?GARD_CAP[i]:b.t==='accueil'?ACC_CAP[i]:ENC_CAP[i]};
+const capOf=b=>{const i=Math.max(0,b.l-1);return b.t==='hq'?40*b.l:b.t==='jardin'?GARD_CAP[i]:b.t==='accueil'?ACC_CAP[i]:isShop(b.t)?SHOP_CAP[i]:ENC_CAP[i]};
 /* Coût d'amélioration ; null si niveau maximum */
 function upCost(b){
-  const l=b.l;if(l<1||l>=5||isDec(b.t))return null;
+  const l=b.l;if(l<1||l>=maxL(b.t)||isDec(b.t))return null;
   if(b.t==='hq')return{g:HQ_UP[l-1].g,f:0,h:HQ_UP[l-1].h,t:HQ_UP[l-1].t};
   return{g:isEnc(b.t)?B[b.t].ub*UP_K[l-1]:B[b.t].up[l-1],f:isEnc(b.t)?UP_F[l-1]:0,h:0,t:UP_T[l-1]};
 }
@@ -165,8 +180,8 @@ const VIPS={
   joy:{n:v=>`Un enclos avec au moins ${v.m} de bonheur`,c:()=>Math.max(0,...S.b.filter(b=>isEnc(b.t)).map(b=>mood(b)))}
 };
 function newVip(){
-  const l=HQ(),opt=['tot','joy'],here=S.a.filter(a=>a.e),open=ENC.filter(t=>cnt(S,t));if(open.length)opt.push('bio');if(foundR(S,1))opt.push('rar');if(S.cos.length)opt.push('cos');
-  const room=t=>S.b.filter(b=>b.t===t).reduce((n,b)=>n+slots(b),0),k=pick(opt),v={k,a:0,m:1,g:[120,300,700,1500,3000][l-1],h:3*l};
+  const l=HQ(),opt=['tot','joy'],here=S.a.filter(a=>a.e),open=ENC.filter(t=>t!=='legende'&&cnt(S,t));if(open.length)opt.push('bio');if(foundR(S,1))opt.push('rar');if(S.cos.length)opt.push('cos');
+  const room=t=>S.b.filter(b=>b.t===t).reduce((n,b)=>n+slots(b),0),k=pick(opt),v={k,a:0,m:1,g:[120,300,700,1500,3000,4500,6000,8000,10000,13000][l-1],h:3*l};
   if(k==='bio'){v.a=pick(open);v.m=clamp(here.filter(a=>AN[a.sp].b===v.a).length+1,1,Math.max(1,room(v.a)))}
   if(k==='tot')v.m=clamp(here.length+1,1,Math.max(1,open.reduce((n,t)=>n+room(t),0)));
   if(k==='rar'){v.a=clamp(l-1,1,l>=4?3:2);v.m=1}

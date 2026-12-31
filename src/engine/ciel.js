@@ -19,11 +19,15 @@ function glow(c,x,y,r,a=1){
 }
 /* Voile de nuit puis lumières, dans le repère du monde */
 function drawNight(c,k){
+  if(slot>=0&&!S.tu){ // lueur orangée du soir, rose du matin
+    const t=Date.now()%DAY/DAY,o=Math.max(0,1-Math.abs(t-.62)/.07),m=Math.max(0,1-Math.min(Math.abs(t-.97),Math.abs(t+.03))/.06);
+    if(o>0||m>0){c.save();c.setTransform(dpr,0,0,dpr,0,0);const g=c.createLinearGradient(0,0,0,vh);g.addColorStop(0,o>0?`rgba(255,120,60,${.3*o})`:`rgba(255,150,170,${.24*m})`);g.addColorStop(1,o>0?`rgba(255,190,80,${.1*o})`:`rgba(255,220,180,${.08*m})`);c.fillStyle=g;c.fillRect(0,0,vw,vh);c.restore()}
+  }
   if(k<=0)return;
   c.save();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=`rgba(14,24,84,${.46*k})`;c.fillRect(0,0,vw,vh);c.restore();
   c.save();c.globalCompositeOperation='lighter';
   for(const b of S.b){if(!b.l||b.t==='chemin'||!seen(b))continue;const s=B[b.t].s,[x,y]=P(b.x+s/2,b.y+s/2);
-    if(b.t==='lampe')glow(c,x,y-50,80,.8*k);else if(['lanterne','manoir','sapinoel'].includes(b.t))glow(c,x,y-26,60,.65*k);else if(b.t==='volcan')glow(c,x-90,y-20,70,.6*k);else if(!isDec(b.t)&&!isEnc(b.t))glow(c,x,y-14,s*40,.45*k)}
+    if(b.t==='lampe')glow(c,x,y-50,80,.8*k);else if(['lanterne','manoir','sapinoel'].includes(b.t))glow(c,x,y-26,60,.65*k);else if(b.t==='volcan')glow(c,x-90,y-20,70,.6*k);else if(b.t==='nocturne'||b.t==='legende')glow(c,x-20,y-20,110,.55*k);else if(!isDec(b.t)&&!isEnc(b.t))glow(c,x,y-14,s*40,.45*k)}
   if(!CALM)for(let i=0;i<16;i++){const a=T*.25+i*2.400,x=Math.sin(a+i)*560+Math.sin(T*.7+i)*40,y=N*TH+Math.cos(a*.8+i*3)*300,f=.5+.5*Math.sin(T*2+i*1.700);ell(c,x,y,2.600,2.600,`rgba(200,255,120,${f*k})`);glow(c,x,y,13,.35*f*k)}
   c.restore();
 }

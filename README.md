@@ -2,10 +2,12 @@
 
 Jeu familial en français, pour téléphone tenu à l'horizontale : on sauve des animaux, on les soigne et on construit leur sanctuaire. Aucune violence, aucune dépendance, jouable hors ligne.
 
-- 36 espèces dans 9 biomes, bébés, amitié, jour, nuit et météo
+- 51 espèces dans 13 milieux, dont 3 animaux de légende, bébés, amitié, jour, nuit et météo
+- 10 niveaux de parc, boutiques, soigneur, jouets, étoiles et défis de la semaine
+- un tutoriel guidé, puis un bouton « Que faire ? » et des flèches vertes sur ce qui peut être amélioré
 - missions en jeep, en bateau et en hélicoptère
 - cadeau du jour, fêtes de l'année, mode photo
-- visites et cadeaux entre téléphones par un simple lien, sans serveur ni compte
+- amis, visites et cadeaux entre téléphones par un simple lien, sans serveur ni compte
 - s'installe sur l'écran d'accueil (Android et iPhone)
 
 ## Jouer

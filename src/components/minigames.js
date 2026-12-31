@@ -16,9 +16,9 @@ function startJeep(m){
 function lane(d){if(jeep&&!jeep.over){if(jeep.mode==='helico'){jeep.vy+=d*1.600;return}jeep.lane=clamp(jeep.lane+d,0,2);sfx.click()}}
 function jeepFrame(ts){
   const j=jeep;if(!j)return;const dt=Math.min(.04,Math.max(0,(ts-j.prev)/1e3));j.prev=ts;j.t+=dt;j.inv-=dt;
-  const{c,w,h,z}=j,v=270,jx=110,near=j.t/j.dur,sea=j.mode==='bateau',air=j.mode==='helico',ly=air?l=>96+l*78:l=>168+l*56;
+  const{c,w,h,z}=j,A=age(),v=270*A.v,jx=110,near=j.t/j.dur,sea=j.mode==='bateau',air=j.mode==='helico',ly=air?l=>96+l*78:l=>168+l*56;
   if(air){j.vy=clamp(j.vy+(j.hold?-7.500:5)*dt,-2.300,2.100);j.y+=j.vy*dt;if(j.y<0||j.y>2){j.y=clamp(j.y,0,2);j.vy=0}}else j.y+=(j.lane-j.y)*Math.min(1,dt*12);
-  if(j.t>j.next&&j.t<j.dur-3){j.next=j.t+rnd(.6,.95)*(1.150-.1*z.risk);const ls=shuffle([0,1,2]);j.obj.push({l:ls[0],x:w+40,k:'rock'});if(Math.random()<.65)j.obj.push({l:ls[1],x:w+40+rnd(0,60),k:'food'})}
+  if(j.t>j.next&&j.t<j.dur-3){j.next=j.t+rnd(.6,.95)*(1.150-.1*z.risk)*A.g;const ls=shuffle([0,1,2]);j.obj.push({l:ls[0],x:w+40,k:'rock'});if(Math.random()<.65)j.obj.push({l:ls[1],x:w+40+rnd(0,60),k:'food'})}
   for(const o of j.obj){o.x-=v*dt;if(!o.hit&&Math.abs(o.x-jx)<44&&Math.abs(o.l-j.y)<(air&&o.k==='rock'?.42:.55)){if(o.k==='food'){o.hit=1;j.ber++;sfx.food()}else if(j.inv<=0){o.hit=1;j.hits++;j.inv=1;sfx.bump()}}}
   j.obj=j.obj.filter(o=>o.x>-50&&!(o.hit&&o.k==='food'));
   // décor
@@ -76,11 +76,13 @@ function openCare(id){
   const a=S.a.find(x=>x.id===id&&!x.e);if(!a)return;
   if(a.h){if(settle(a)){a.n=a.n||pick(NAMES);closeModal();sel=null;toast(`${a.n} découvre son enclos !`,1);save()}else toast(`Plus de place : améliore l'${B[AN[a.sp].b].n} ou construis-en un autre.`);refresh();return}
   if(modalKind==='care'||modalKind)closeModal();
-  care={a,step:0};careStep();
+  // chaque animal a son soin : remède, radio, pansements ou biberon
+  care={a,step:0,kind:S.st.rescued?['dose','radio','bandage','biberon'][a.id%4]:'dose'};careStep();
 }
 function careShell(inner){
-  const n=['Nettoyer','Soigner','Réconforter'];
+  const n=['Nettoyer',{dose:'Soigner',radio:'Radio',bandage:'Pansements',biberon:'Biberon'}[care.kind],'Réconforter'];
   openModal(`Soigner : ${AN[care.a.sp].n}`,`<div class="center"><div class="steps">${n.map((s,i)=>`<span class="${i<care.step?'ok':i===care.step?'on':''}">${i<care.step?ic('ok'):''}${s}</span>`).join('')}</div>${inner}</div>`,{kind:'care',w:'560px',onClose(){}});
+  const p=$('mbody').querySelector('p');if(p)say(p.textContent);
 }
 function careStep(){
   const k=care,sp=k.a.sp;
@@ -99,14 +101,15 @@ function careStep(){
       if(k.p){const[x,y]=k.p;c.save();c.translate(x,y);c.rotate(-.5);c.fillStyle='#e4574a';rrect(c,-24,-14,48,15,7);c.fill();c.fillStyle='#fff3d4';for(let i=-20;i<20;i+=6)c.fillRect(i,0,4,10);c.restore()}
       if(k.mud.every(m=>m.hp<=0)){sfx.done();k.step=1;careStep();return}
       requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  }else if(k.step===1&&k.kind!=='dose'){careExtra(k)
   }else if(k.step===1){
-    const a=rnd(18,52);k.zone=[a,a+30];
-    careShell(`<img src="${animalURL(sp,k.a.ra)}" alt="" width="180" height="180"><p id="cmsg">Touche le bouton quand le repère passe dans le vert.</p><div class="gauge"><i style="left:${a}%;width:30%"></i><b id="gm"></b></div><button class="btn coral" data-act="dose" style="min-width:200px">Donner le remède</button>`);
-    const t0=performance.now(),el=$('gm');const loop=ts=>{if(care!==k||k.step!==1||!el.isConnected)return;k.pos=50+Math.sin((ts-t0)/650)*48;el.style.left=k.pos+'%';requestAnimationFrame(loop)};requestAnimationFrame(loop);
+    const A=age(),a=rnd(14,86-A.z);k.zone=[a,a+A.z];
+    careShell(`<img src="${animalURL(sp,k.a.ra)}" alt="" width="180" height="180"><p id="cmsg">Touche le bouton quand le repère passe dans le vert.</p><div class="gauge"><i style="left:${a}%;width:${A.z}%"></i><b id="gm"></b></div><button class="btn coral" data-act="dose" style="min-width:200px">Donner le remède</button>`);
+    const t0=performance.now(),el=$('gm');const loop=ts=>{if(care!==k||k.step!==1||!el.isConnected)return;k.pos=50+Math.sin((ts-t0)/A.q)*48;el.style.left=k.pos+'%';requestAnimationFrame(loop)};requestAnimationFrame(loop);
   }else if(k.step===2){
     const like=AN[sp].like,o=shuffle([like,...shuffle(FOODS.filter(f=>f!==like)).slice(0,3)]);
     careShell(`<div style="position:relative;display:inline-block"><img src="${animalURL(sp,k.a.ra)}" alt="" width="180" height="180"><div id="dream" style="position:absolute;left:150px;top:-6px;width:76px;height:76px;border-radius:50%;background:#fff;padding:16px;box-shadow:0 3px 0 #dfbd83">${foodIcon(like).replace('class="ic"','class="ic" style="width:100%;height:100%"')}</div></div><p id="cmsg">Regarde bien à quoi il rêve...</p><div class="choices" id="foods" style="visibility:hidden">${o.map(f=>`<button class="food" data-act="meal" data-a="${f}" aria-label="${f}">${foodIcon(f)}</button>`).join('')}</div>`);
-    const d=$('dream'),f=$('foods');setTimeout(()=>{if(d.isConnected&&care===k){d.style.visibility='hidden';f.style.visibility='';$('cmsg').textContent='Quel repas voulait-il ?'}},1700);
+    const d=$('dream'),f=$('foods');setTimeout(()=>{if(d.isConnected&&care===k){d.style.visibility='hidden';f.style.visibility='';$('cmsg').textContent='Quel repas voulait-il ?'}},age().r);
   }else{
     const r=AN[sp].r,cl=S.b.find(b=>b.t==='clinique').l,h=Math.round((R_HEART[r]+k.a.star*2)*(1+.1*(cl-1)+k.a.hb/100));
     k.a.h=1;k.a.n=pick(NAMES.filter(n=>!S.a.some(a=>a.n===n)))||pick(NAMES);S.st.rescued++;const al=S.al[sp]||(S.al[sp]=AN[sp].races.map(()=>0)),isNew=!al[k.a.ra];al[k.a.ra]++;gain('hearts',h);save();sfx.fanfare();setTimeout(()=>sfx.cry(sp),800);
@@ -117,13 +120,38 @@ function careStep(){
 function finishCare(a){sel=null;buildOpen=false;if(settle(a))toast(`${a.n} découvre son nouvel enclos !`,1);else toast(`${a.n} attend à la Clinique : il lui faut un ${B[AN[a.sp].b].n} avec de la place.`);save();refresh()}
 
 /* ---------- Défis d'accélération ---------- */
+/* Radio : on cherche le bobo avec la loupe. Pansements : on touche chaque griffure. Biberon : on verse juste ce qu'il faut */
+function careExtra(k){
+  const sp=k.a.sp,A=age(),next=()=>{sfx.heart();vib(15);k.step=2;careStep()};
+  if(k.kind==='biberon'){
+    const g=rnd(48,88-A.z*.8);k.zone=[g,g+A.z*.8];k.lv=0;k.hold=false;
+    careShell(`<img src="${animalURL(sp,k.a.ra)}" alt="" width="170" height="170"><p id="cmsg">Garde le doigt appuyé pour verser le lait. Relâche dans le vert.</p><div class="gauge"><i style="left:${k.zone[0]}%;width:${A.z*.8}%"></i><b id="gm" style="left:0;margin:0;width:0;background:#fff;border-right:4px solid var(--ink)"></b></div><button class="btn coral" id="milk" style="min-width:200px;touch-action:none">Verser</button>`);
+    const b=$('milk'),el=$('gm'),on=e=>{e.preventDefault();k.hold=true},off=()=>{if(!k.hold||k.step!==1)return;k.hold=false;if(k.lv>=k.zone[0]&&k.lv<=k.zone[1])next();else{sfx.no();$('cmsg').textContent=k.lv<k.zone[0]?'Encore un peu de lait !':'Trop plein ! On recommence.';if(k.lv>k.zone[1])k.lv=0}};
+    b.addEventListener('pointerdown',on);for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,off);b.addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat)on(e)});b.addEventListener('keyup',e=>{if(e.key===' ')off()});b.addEventListener('contextmenu',e=>e.preventDefault());
+    let pv=performance.now();const loop=ts=>{if(care!==k||k.step!==1||!el.isConnected)return;const dt=Math.min(.05,(ts-pv)/1e3);pv=ts;if(k.hold){k.lv=Math.min(100,k.lv+dt*30*A.v);if(k.lv>=100){k.hold=false;k.lv=0;sfx.no();$('cmsg').textContent='Ça déborde ! On recommence.'}}el.style.width=k.lv+'%';requestAnimationFrame(loop)};requestAnimationFrame(loop);return;
+  }
+  const rad=k.kind==='radio';
+  careShell(`<p id="cmsg">${rad?'Promène la loupe et reste sur le point rouge pour trouver son bobo.':'Touche chaque griffure pour y mettre un pansement.'}</p><canvas class="stage" id="cc" style="max-width:340px" tabindex="0" aria-label="${rad?'Cherche avec le doigt':'Touche les griffures'}, ou appuie sur Espace"></canvas>`);
+  const cv=$('cc'),c=cv.getContext('2d');cv.width=cv.height=680;c.scale(2,2);const spots=shuffle([[125,95],[215,100],[170,165],[135,215],[205,220],[170,250]]).slice(0,rad?1:3+S.age).map(([x,y])=>({x,y,ok:0}));
+  k.p=[60,60];k.hot=0;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*340,(e.clientY-r.top)/r.height*340]};
+  const hit=p=>{const s=spots.find(s=>!s.ok&&Math.hypot(s.x-p[0],s.y-p[1])<34);if(s){s.ok=1;sfx.heart();if(spots.every(s=>s.ok))setTimeout(()=>{if(care===k&&k.step===1)next()},450)}};
+  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}k.p=pos(e);if(!rad)hit(k.p)});cv.addEventListener('pointermove',e=>{k.p=pos(e)});
+  cv.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();const s=spots.find(s=>!s.ok);if(s){k.p=[s.x,s.y];if(!rad)hit(k.p)}}});
+  const ske=mk(680,680),d=ske.getContext('2d');d.scale(2,2);if(rad){drawAnimal(d,sp,170,300,2.250/artOf(sp,k.a.ra).s,1,{ra:k.a.ra});d.globalCompositeOperation='source-atop';d.fillStyle='#17405e';d.fillRect(0,0,340,340);d.globalCompositeOperation='source-over';ell(d,170,150,52,44,'#cfeefc60');for(const s of[-1,1]){ell(d,170+s*22,145,13,15,'#17405e');curve(d,[170+s*8,212,170+s*40,214,170+s*44,240],'#dff5ff',7);curve(d,[170+s*8,228,170+s*32,230,170+s*36,252],'#dff5ff',6)}d.fillStyle='#dff5ff';for(let i=0;i<6;i++){rrect(d,163,196+i*14,14,10,4);d.fill()}}
+  let pv=performance.now();const loop=ts=>{if(care!==k||k.step!==1||!cv.isConnected)return;const dt=Math.min(.05,Math.max(0,(ts-pv)/1e3));pv=ts;
+    c.fillStyle=rad?'#c9e6ee':'#d6f3f0';c.fillRect(0,0,340,340);c.fillStyle='#e8c892';c.fillRect(0,288,340,52);drawAnimal(c,sp,170,300,2.250/artOf(sp,k.a.ra).s,T,{ra:k.a.ra});
+    if(rad){const[x,y]=k.p,s=spots[0],on=Math.hypot(s.x-x,s.y-y)<30;c.save();c.beginPath();c.arc(x,y,52,0,7);c.clip();c.fillStyle='#0c2538';c.fillRect(0,0,340,340);c.drawImage(ske,0,0,340,340);const q=1+Math.sin(ts/140)*.2;ell(c,s.x,s.y,15*q,15*q,'#ff4a5e80');ell(c,s.x,s.y,8,8,'#ff4a5e');c.restore();c.beginPath();c.arc(x,y,52,0,7);c.strokeStyle='#7c4724';c.lineWidth=9;c.stroke();c.strokeStyle='#ffc93c';c.lineWidth=5;c.stroke();
+      if(on){k.hot+=dt;c.beginPath();c.arc(x,y,60,-1.571,-1.571+Math.min(1,k.hot)*6.283);c.strokeStyle='#5fb536';c.lineWidth=7;c.stroke();if(k.hot>=1&&!s.ok){s.ok=1;next();return}}else k.hot=0}
+    else for(const s of spots)if(s.ok){c.save();c.translate(s.x,s.y);c.rotate(.6);c.fillStyle='#f6d2a8';rrect(c,-24,-9,48,18,9);c.fill();c.strokeStyle='#c9996a';c.lineWidth=1.500;c.stroke();c.fillStyle='#fff3e0';c.fillRect(-9,-8,18,16);ICON.heart(c,0,0,5);c.restore()}else{ell(c,s.x,s.y,21,17,'#ff9a9a90');for(const o of[-8,0,8])curve(c,[s.x+o-5,s.y-9,s.x+o,s.y,s.x+o+3,s.y+10],'#d8404e',3)}
+    requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
 let chal=null;
 function openChallenge(target){
-  const k=pick(['intrus','compte','calcul']),sps=shuffle([...SPS]);chal={target};let q,html;
-  if(k==='intrus'){q="Trouve l'intrus !";const i=Math.floor(rnd(0,9));html=Array.from({length:9},(_,n)=>`<button class="food" data-act="answer" data-a="${n===i?1:0}" aria-label="${AN[n===i?sps[1]:sps[0]].n}"><img src="${animalURL(n===i?sps[1]:sps[0])}" alt=""></button>`).join('')}
+  const g=S.age,k=pick(g?['intrus','compte','calcul','calcul']:['intrus','compte']),nI=g?9:4,sps=shuffle([...SPS]);chal={target};let q,html;
+  if(k==='intrus'){q="Trouve l'intrus !";const i=Math.floor(rnd(0,nI));html=Array.from({length:nI},(_,n)=>`<button class="food" data-act="answer" data-a="${n===i?1:0}" aria-label="${AN[n===i?sps[1]:sps[0]].n}"><img src="${animalURL(n===i?sps[1]:sps[0])}" alt=""></button>`).join('')}
   else{
-    let n,top='';if(k==='compte'){n=Math.floor(rnd(4,10));const other=Math.floor(rnd(2,5));q=`Combien y a-t-il de : ${AN[sps[0]].n} ?`;top=`<div class="choices" style="max-width:380px;margin:auto">${shuffle([...Array(n).fill(sps[0]),...Array(other).fill(sps[1])]).map(s=>`<img src="${animalURL(s)}" alt="">`).join('')}</div>`}
-    else{const a=Math.floor(rnd(2,10)),b=Math.floor(rnd(2,10));n=a+b;q=`${a} baies + ${b} baies = ?`}
+    let n,top='';if(k==='compte'){n=Math.floor(g?rnd(4,8+g*2):rnd(2,6));const other=Math.floor(rnd(1,3+g));q=`Combien y a-t-il de : ${AN[sps[0]].n} ?`;top=`<div class="choices" style="max-width:380px;margin:auto">${shuffle([...Array(n).fill(sps[0]),...Array(other).fill(sps[1])]).map(s=>`<img src="${animalURL(s)}" alt="">`).join('')}</div>`}
+    else{const a=Math.floor(rnd(2,10)),b=Math.floor(rnd(2,10));n=a+b;q=`${a} baies + ${b} baies = ?`;if(g===2&&Math.random()<.65){if(Math.random()<.5){n=a*b;q=`${a} animaux mangent ${b} carottes chacun. Combien de carottes ?`}else{const c=a*7+b;n=c-a;q=`Il y avait ${c} baies, ${a} sont mangées. Combien en reste-t-il ?`}}}
     const o=new Set([n]);while(o.size<4)o.add(Math.max(1,n+Math.floor(rnd(-4,5))));html=`${top}</div><div class="choices">`+shuffle([...o]).map(v=>`<button class="food" style="font-size:28px;font-weight:900" data-act="answer" data-a="${v===n?1:0}">${v}</button>`).join('')}
-  openModal(q,`<div class="center"><p>Bonne réponse : le travail est terminé tout de suite !</p><div class="choices" style="max-width:${k==='intrus'?270:460}px;margin:12px auto 0">${html}</div></div>`,{kind:'chal',w:'500px'});
+  openModal(q,`<div class="center"><p>Bonne réponse : le travail est terminé tout de suite !</p><div class="choices" style="max-width:${k==='intrus'?270:460}px;margin:12px auto 0">${html}</div></div>`,{kind:'chal',w:'500px'});say(q);
 }

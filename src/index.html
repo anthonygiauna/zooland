@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zooland</title>
-<meta name="claude:search" content="Jeu familial de gestion en français : on construit un sanctuaire animalier sur une île en vue isométrique, on part en mission de sauvetage, on soigne les animaux à la clinique puis on les installe dans leur enclos. Style cartoon coloré, dans l'esprit d'un Zoo Tycoon mêlé à Clash of Clans, sans aucune violence. 36 espèces et leurs races, bébés, jour et nuit, fêtes de l'année, quatre profils familiaux, atelier, équipe d'expédition, quêtes et mini-jeux.">
+<meta name="claude:search" content="Jeu familial de gestion en français : on construit un sanctuaire animalier sur une île en vue isométrique, on part en mission de sauvetage, on soigne les animaux à la clinique puis on les installe dans leur enclos. Style cartoon coloré, dans l'esprit d'un Zoo Tycoon mêlé à Clash of Clans, sans aucune violence. 51 espèces et leurs races, bébés, animaux de légende, boutiques, soigneur, amis, jour et nuit, fêtes de l'année, quatre profils familiaux, atelier, équipe d'expédition, quêtes et mini-jeux.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Zooland : sauve, soigne et chouchoute les animaux en famille.">
 <meta name="theme-color" content="#35b6c6">
@@ -50,6 +50,12 @@
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5.500h18M3 12h18M3 18.500h18" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="12" r="7.200" fill="currentColor"/><circle cx="12" cy="12" r="3.300" fill="#fff6e0"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2l6 6h-4v8h-4V8H6z" fill="currentColor"/><path d="M4 12v9h16v-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#3d9ed1"/><circle cx="12" cy="6.500" r="2" fill="#fff"/><path d="M10 10h4v9h-4z" fill="#fff"/></symbol>
+<symbol id="i-balai" viewBox="0 0 24 24"><path d="M18 1l3 2-8 11-3-2z" fill="#a5673a"/><path d="M8 11l7 5-1.500 2.500-7.500-5z" fill="#e4574a"/><path d="M6 13l8 6-4 4.500L1 21c2-2 4-5 5-8z" fill="#f3c04a"/><path d="M5 21l3-4M9 22l2.500-3.500" stroke="#c98f1e" stroke-width="1.300"/></symbol>
+<symbol id="i-jouet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#ff5f7e"/><path d="M8 2.300c4 6 4 13.500 0 19.400 2.500 1.100 5.500 1.100 8 0 4-6 4-13.500 0-19.400-2.500-1.100-5.500-1.100-8 0z" fill="#ffe05a"/><circle cx="7" cy="7.500" r="2" fill="#ffffffa0"/></symbol>
+<symbol id="i-pinceau" viewBox="0 0 24 24"><path d="M20 1l3 3-10 12-4-4z" fill="#c98343"/><path d="M8 12l4.500 4.500c-1 5-5 6.500-11 6 3-2 2-8 6.500-10.500z" fill="#8a5fd0"/></symbol>
+<symbol id="i-pivot" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 11-2.500-5.600" stroke="currentColor" stroke-width="3.600" fill="none" stroke-linecap="round"/><path d="M21 1v8h-8z" fill="currentColor"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M10 2v5c8 0 12 4 11 14-2-5-5-7-11-7v5L1 10.500z" fill="currentColor"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 16l-6-6h4V2h4v8h4z" fill="currentColor"/><path d="M4 14v7h16v-7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
@@ -58,6 +64,7 @@
 <div id="ui" class="hide">
   <div id="hud">
     <button id="plate" data-act="sel-hq"></button>
+    <button id="chant" data-act="chantiers" aria-label="Chantiers"></button>
     <div id="res">
       <div class="pill" id="p-gold"><i style="background:#f0a818"></i><svg class="ic"><use href="#i-coin"/></svg><span></span></div>
       <div class="pill" id="p-food"><i style="background:#58a52c"></i><svg class="ic"><use href="#i-food"/></svg><span></span></div>
@@ -69,19 +76,22 @@
       <button class="btn plain round" data-act="menu" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg><span class="dot" id="d-menu"></span></button>
     </div>
   </div>
-  <section id="quests"><h2>Objectifs</h2><div id="qlist"></div><button id="qfold" data-act="qfold"></button></section>
+  <section id="quests"><h2>Objectifs</h2><div id="qlist"></div><div id="qbar"><button id="qfold" data-act="qfold"></button><button id="qmini" data-act="qmini" aria-label="Réduire les objectifs">Réduire</button></div></section>
+  <button id="qpill" class="hide" data-act="qmini"><svg class="ic"><use href="#i-star"/></svg><span>Objectifs</span></button>
+  <div id="side"><button id="aide" class="btn sun" data-act="aide"><svg class="ic"><use href="#i-help"/></svg>Que faire ?</button><button id="allb" class="btn coral hide" data-act="all"></button><button id="undo" class="btn plain hide" data-act="undo"><svg class="ic"><use href="#i-undo"/></svg>Annuler</button></div>
+  <button id="talk" class="hide" data-act="talk-end"></button>
   <div id="event" class="hide"></div>
   <nav id="dock">
-    <button class="big" style="--c:#ff8f3a;--d:#c25c13" data-act="build"><svg class="ic"><use href="#i-hammer"/></svg>Construire</button>
+    <button class="big" style="--c:#ff8f3a;--d:#c25c13" data-act="build"><svg class="ic"><use href="#i-hammer"/></svg>Construire<span class="dot ok" id="d-build"></span></button>
     <button class="big" style="--c:#f4553f;--d:#ac2d1c" data-act="missions"><svg class="ic"><use href="#i-jeep"/></svg>Missions<span class="dot" id="d-mis"></span></button>
-    <button class="big" style="--c:#8a5fd0;--d:#5b379a" data-act="album"><svg class="ic"><use href="#i-book"/></svg>Carnet</button>
+    <button class="big" style="--c:#8a5fd0;--d:#5b379a" data-act="album"><svg class="ic"><use href="#i-book"/></svg>Carnet<span class="dot" id="d-al"></span></button>
   </nav>
   <section id="build" class="panel hide">
     <button class="btn coral round x" data-act="close-build" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
     <div id="tabs"></div><div id="tray"></div>
   </section>
   <section id="sel" class="panel hide">
-    <button class="btn coral round x" data-act="unsel" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+    
     <div id="info"></div>
   </section>
   <section id="place" class="panel hide"></section>
@@ -111,18 +121,22 @@
 <script src="data/buildings.js"></script>
 <script src="data/quests.js"></script>
 <script src="data/saisons.js"></script>
+<script src="data/plus.js"></script>
 <script src="engine/utils.js"></script>
 <script src="engine/state.js"></script>
 <script src="engine/audio.js"></script>
 <script src="engine/art.js"></script>
+<script src="engine/profil.js"></script>
 <script src="engine/ciel.js"></script>
 <script src="engine/world.js"></script>
 <script src="engine/rules.js"></script>
+<script src="engine/parc.js"></script>
 <script src="components/logo.js"></script>
 <script src="components/ui.js"></script>
 <script src="components/minigames.js"></script>
 <script src="components/actions.js"></script>
 <script src="components/extras.js"></script>
+<script src="components/plus.js"></script>
 <script src="components/tutoriel.js"></script>
 <script src="engine/input.js"></script>
 <script src="engine/main.js"></script>

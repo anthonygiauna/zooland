@@ -1,5 +1,5 @@
 /* =====================================================================
-   DONNÉES : 9 biomes, 36 espèces, 81 races
+   DONNÉES : 13 biomes, 51 espèces et leurs races
    ===================================================================== */
 const ZONES={
   foret:{n:'Forêt brûlée',risk:1,sky:['#ffcf9a','#ffe9c4'],far:'#a88468',ground:'#8d7a4e',road:'#c9a878',tree:'sapin'},
@@ -10,12 +10,16 @@ const ZONES={
   jungle:{n:'Jungle déboisée',risk:3,sky:['#9edc9c','#e4f7c4'],far:'#4d9150',ground:'#6fae48',road:'#c39a64',tree:'palmier'},
   ferme:{n:'Ferme inondée',risk:1,sky:['#a8dcf5','#f3f8d8'],far:'#9cc46a',ground:'#a8cf5e',road:'#d9b884',tree:'rond'},
   ocean:{n:'Océan encombré',risk:3,sky:['#6fbfe8','#d5f0fa'],far:'#3f86b8',ground:'#d8cfa8',road:'#efe2b8',tree:'palmier'},
-  volcan:{n:'Volcan grondant',risk:3,sky:['#f0a07a','#ffe0b8'],far:'#7a5a58',ground:'#6a5a58',road:'#9c8478',tree:'acacia'}
+  volcan:{n:'Volcan grondant',risk:3,sky:['#f0a07a','#ffe0b8'],far:'#7a5a58',ground:'#6a5a58',road:'#9c8478',tree:'acacia'},
+  montagne:{n:"Montagne enneigée",risk:3,sky:["#b9d8f2","#f0f7fd"],far:"#8fa3bd",ground:"#dfe9ee",road:"#c3b8a8",tree:"sapin"},
+  voliere:{n:"Vallée des vents",risk:3,sky:["#8fd8f5","#fdf3cf"],far:"#7fb98a",ground:"#9ad070",road:"#e2c893",tree:"cerisier"},
+  nocturne:{n:"Bois endormi",risk:3,sky:["#4b5a9a","#a7a3d6"],far:"#3f4a7c",ground:"#5d6f7c",road:"#8f8a9c",tree:"sapin"},
+  legende:{n:"Pays des légendes",risk:1,sky:["#ffd3f0","#fff6d8"],far:"#c9a5e8",ground:"#bfe6b0",road:"#f7e3c0",tree:"cerisier"}
 };
 const RISK=['','Calme','Délicate','Périlleuse'];
-const BIO={foret:'Forêt',savane:'Savane',marais:'Marais',lagon:'Lagon',banquise:'Banquise',jungle:'Jungle',ferme:'Ferme',ocean:'Océan',volcan:'Volcan'};
+const BIO={foret:'Forêt',savane:'Savane',marais:'Marais',lagon:'Lagon',banquise:'Banquise',jungle:'Jungle',ferme:'Ferme',ocean:'Océan',volcan:"Volcan",montagne:"Montagne",voliere:"Volière",nocturne:"Nocturne",legende:"Légendes"};
 /* Animaux actifs la nuit : ils dorment le jour */
-const NOCT=['renard','hippo','ornitho','axolotl','panthere','pieuvre','salamandre'];
+const NOCT=['renard','hippo','ornitho','axolotl','panthere','pieuvre','salamandre','chauve','herisson','hibou','fennec'];
 
 /* Régimes : la friandise préférée découle du régime */
 const DIET={herbi:{n:'Herbivore',t:'feuille'},carni:{n:'Carnivore',t:'poisson'},omni:{n:'Omnivore',t:'baies'}};
@@ -100,7 +104,37 @@ const AN={
   salamandre:{n:'Salamandre',b:'volcan',r:2,hq:5,diet:'carni',like:'gamelle',amis:['komodo'],cry:['sine',620,820,.12,3],why:"Sa mousse humide a séché avec la chaleur.",fact:"La salamandre respire en partie par la peau.",
     races:[{n:'Salamandre tachetée'},{n:'Salamandre de feu',j:12,a:{blobs:'#ff7a2b'}}]},
   komodo:{n:'Dragon de Komodo',b:'volcan',r:3,hq:5,diet:'carni',like:'gamelle',amis:['salamandre'],cry:['sawtooth',110,70,.8,1],why:"Le plus grand des lézards attend sur un rocher au milieu de la lave.",fact:"Le dragon de Komodo peut mesurer trois mètres de long.",
-    races:[{n:'Dragon de Komodo'},{n:'Dragon doré',g:25,a:{c:'#e0b04a',d:'#a87a22',b:'#f7dc98',tip:'#a87a22'}}]}
+    races:[{n:'Dragon de Komodo'},{n:'Dragon doré',g:25,a:{c:'#e0b04a',d:'#a87a22',b:'#f7dc98',tip:'#a87a22'}}]},
+  bouquetin:{n:'Bouquetin',b:'montagne',r:0,hq:6,diet:'herbi',like:'feuille',amis:['marmotte'],cry:['sawtooth',480,400,.2,3],why:"Il est bloqué sur une corniche après l'avalanche.",fact:"Le bouquetin grimpe des parois presque verticales.",
+    races:[{n:'Bouquetin des Alpes'},{n:'Bouquetin blanc',j:8,a:{c:'#f7f1e6',d:'#c9bca8',b:'#ffffff'}}]},
+  marmotte:{n:'Marmotte',b:'montagne',r:1,hq:6,diet:'herbi',like:'carotte',amis:['bouquetin'],cry:['sine',1700,1500,.12,4],why:"La neige a bouché l'entrée de son terrier.",fact:"La marmotte dort près de six mois pendant l'hiver.",
+    races:[{n:'Marmotte des Alpes'},{n:'Marmotte dorée',g:15,a:{c:'#e3ae58',d:'#a8742c',b:'#fbe3b4'}}]},
+  lynx:{n:'Lynx',b:'montagne',r:2,hq:7,diet:'carni',like:'gamelle',amis:['aigle'],cry:['triangle',380,240,.4,1],why:"Il a perdu la trace de sa forêt sous la neige.",fact:"Ses larges pattes lui servent de raquettes.",
+    races:[{n:'Lynx boréal'},{n:'Lynx argenté',g:20,a:{c:'#c3cad2',d:'#8b95a1',spots:'#6d7682',b:'#f4f7fa'}}]},
+  aigle:{n:'Aigle royal',b:'montagne',r:3,hq:7,diet:'carni',like:'poisson',amis:['lynx'],cry:['sawtooth',1300,900,.3,2],why:"Une aile fatiguée l'empêche de rejoindre son nid.",fact:"L'aigle voit un lapin à plus d'un kilomètre.",
+    races:[{n:'Aigle royal'},{n:'Pygargue à tête blanche',j:14,a:{c:'#5b4334',d:'#3f2d22',face:'#ffffff',top:'#ffffff'}}]},
+  perroquet:{n:'Perroquet',b:'voliere',r:0,hq:7,diet:'omni',like:'baies',amis:['toucan'],cry:['square',900,1300,.1,4],why:"La tempête a emporté son perchoir.",fact:"Un perroquet peut imiter des dizaines de mots.",
+    races:[{n:'Ara rouge'},{n:'Ara bleu',g:15,a:{c:'#2f8fe0',d:'#f5b52a',b:'#ffd65a'}}]},
+  toucan:{n:'Toucan',b:'voliere',r:1,hq:7,diet:'omni',like:'banane',amis:['perroquet'],cry:['square',500,420,.14,3],why:"Il cherche un arbre creux pour s'abriter.",fact:"Son grand bec est très léger et l'aide à se rafraîchir.",
+    races:[{n:'Toucan toco'},{n:'Toucan arc-en-ciel',j:10,a:{c:'#2f6d4f',d:'#1f4b36',face:'#ffe05a',bbill:'#6fd04a'}}]},
+  colibri:{n:'Colibri',b:'voliere',r:2,hq:8,diet:'omni',like:'baies',amis:['paon'],cry:['sine',2200,2700,.05,6],why:"Il n'y a plus une seule fleur à butiner.",fact:"Le colibri est le seul oiseau à voler en marche arrière.",
+    races:[{n:'Colibri émeraude'},{n:'Colibri rubis',g:20,a:{c:'#e0436a',d:'#a62a4a',b:'#ffd3de'}}]},
+  paon:{n:'Paon',b:'voliere',r:3,hq:8,diet:'omni',like:'baies',amis:['colibri'],cry:['sawtooth',620,900,.4,2],why:"Ses plumes sont prises dans les ronces.",fact:"Seul le mâle fait la roue, avec plus de cent plumes.",
+    races:[{n:'Paon bleu'},{n:'Paon blanc',j:16,a:{c:'#f8fafc',d:'#cfd8e2',b:'#ffffff',roue:'#eaf0f6',oeil:'#b9c9da'}}]},
+  chauve:{n:'Chauve-souris',b:'nocturne',r:0,hq:8,diet:'omni',like:'banane',amis:['hibou'],cry:['sine',2600,2000,.05,5],why:"Une lumière trop forte lui a fait perdre son chemin.",fact:"Elle se repère dans le noir grâce à l'écho de ses cris.",
+    races:[{n:'Roussette'},{n:'Chauve-souris blanche',j:8,a:{c:'#fbf7ef',d:'#dfc9a8',b:'#ffffff',in:'#ffc93c'}}]},
+  herisson:{n:'Hérisson',b:'nocturne',r:1,hq:8,diet:'omni',like:'gamelle',amis:['fennec'],cry:['triangle',700,600,.07,4],why:"Son tas de feuilles a été balayé.",fact:"Un hérisson porte plusieurs milliers de piquants.",
+    races:[{n:"Hérisson d'Europe"},{n:'Hérisson des sables',g:15,a:{quill:'#d9b27a',c:'#fbe9cd',d:'#c99b62'}}]},
+  hibou:{n:'Hibou grand-duc',b:'nocturne',r:2,hq:9,diet:'carni',like:'gamelle',amis:['chauve'],cry:['sine',330,290,.35,2],why:"Son clocher est en travaux et il ne sait où dormir.",fact:"Il peut tourner la tête presque jusque dans son dos.",
+    races:[{n:'Grand-duc'},{n:'Harfang des neiges',j:12,a:{c:'#fbfdff',d:'#c7d3de',b:'#ffffff',rings:'#e8eef4'}}]},
+  fennec:{n:'Fennec',b:'nocturne',r:3,hq:10,diet:'omni',like:'baies',amis:['herisson'],cry:['triangle',1200,900,.12,4],why:"Le petit renard du désert a trop froid ici.",fact:"Ses immenses oreilles évacuent la chaleur.",
+    races:[{n:'Fennec du Sahara'},{n:'Fennec doré',g:25,a:{c:'#f7c65a',d:'#c98a22',tip:'#8a5a14'}}]},
+  licorne:{n:'Licorne',b:'legende',r:3,hq:3,diet:'herbi',like:'carotte',amis:['phenix'],cry:['sine',900,1500,.3,3],why:"Elle ne se montre qu'aux amis des animaux.",fact:"On raconte que sa corne brille quand quelqu'un dit merci.",
+    races:[{n:'Licorne arc-en-ciel'}]},
+  phenix:{n:'Phénix',b:'legende',r:3,hq:5,diet:'omni',like:'baies',amis:['dragon'],cry:['triangle',700,1500,.4,2],why:"Il renaît là où l'on prend soin des autres.",fact:"La légende dit qu'il renaît de ses cendres.",
+    races:[{n:'Phénix du soleil'}]},
+  dragon:{n:'Dragon des étoiles',b:'legende',r:3,hq:8,diet:'herbi',like:'feuille',amis:['licorne'],cry:['sawtooth',140,240,.7,1],why:"Il dort au milieu des étoiles filantes.",fact:"Ce dragon-là ne crache que des étincelles qui chatouillent.",
+    races:[{n:'Dragon des étoiles'}]}
 };
 const SPS=Object.keys(AN);
 const FOODS=['carotte','poisson','banane','bambou','feuille','gamelle','baies'];

@@ -2,7 +2,7 @@
    4. SONS (Web Audio, tout est synthétisé)
    ===================================================================== */
 let AC=null, muted=store.get('mute')==='1';
-const opt=(()=>{const d={mus:1,vib:1};try{const o=JSON.parse(store.get('opt'));for(const k in d)if(o&&k in o)d[k]=o[k]?1:0}catch(e){}return d})();
+const opt=(()=>{const d={mus:1,vib:1,amb:1,voix:0,gau:0,txt:0,obj:1};try{const o=JSON.parse(store.get('opt'));for(const k in d)if(o&&k in o)d[k]=k==='txt'?clamp(Math.round(+o[k])||0,0,2):o[k]?1:0}catch(e){}return d})();
 const setOpt=(k,v)=>{opt[k]=v;store.set('opt',JSON.stringify(opt))};
 const vib=p=>{if(opt.vib&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate?.(p)}catch(e){}};
 function audio(){
