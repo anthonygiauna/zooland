@@ -245,6 +245,7 @@ function frame(ts){
   }
   // montgolfière cadeau
   if(balloon){balloon.x+=dt*42;const x=balloon.x,y=balloon.y+(CALM?0:Math.sin(T)*8);if(x>900)balloon=null;else{ell(c,x+40,y+190,26,9,'#1f4a1a33');for(const[r,f]of[[34,'#ff7350'],[22,'#ffc93c'],[9,'#ff7350']])ell(c,x,y,r,38,f);ell(c,x-13,y-16,8,11,'#ffffff55');c.strokeStyle='#7c4724';c.lineWidth=2;c.beginPath();c.moveTo(x-16,y+33);c.lineTo(x-9,y+56);c.moveTo(x+16,y+33);c.lineTo(x+9,y+56);c.stroke();c.fillStyle='#d8574a';c.fillRect(x-12,y+54,24,19);c.fillStyle='#ffe48e';c.fillRect(x-2.500,y+54,5,19);c.fillRect(x-12,y+60,24,4)}}
+  drawPapi(c,dt);
   // textes flottants et poussière (repère du monde)
   for(const p of parts){p.t+=dt;if(p.k==='t'){c.globalAlpha=clamp((p.d-p.t)*2,0,1);c.font='900 22px '+FONT;c.textAlign='center';c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#4a2c1a';c.strokeText(p.txt,p.x,p.y-p.t*38);c.fillStyle=p.col;c.fillText(p.txt,p.x,p.y-p.t*38);c.globalAlpha=1}
     if(p.k==='p'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=170*dt;ell(c,p.x,p.y,p.r*(1-p.t/p.d*.9),p.r*(1-p.t/p.d*.9),p.col)}}

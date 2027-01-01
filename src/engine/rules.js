@@ -164,6 +164,6 @@ function tick(){
   parkTick(now);newsTick(now);
   if(ev&&now>ev.end){ev=null;evAt=now+rnd(80,140)*1e3}
   if(!ev&&now>evAt&&!modalKind&&!document.hidden&&!S.tu&&!(S.gu>0&&S.gu<9))startEvent();
-  feteTick(now);tuto();
+  feteTick(now);papTick(now);tuto();
   refresh();
 }

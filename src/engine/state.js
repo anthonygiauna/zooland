@@ -20,7 +20,7 @@ function newState(name,av){
   const s={v:3,name,av,age:2,gu:1,vu:0,et:0,nat:0,nb:0,leg:{},wk:{w:'',b:{},d:[]},sv:[],ami:[],code:newCode(),cle:'',rv:0,hc:0,gold:320,food:60,hearts:0,nid:20,b:[],a:[],m:[],q:[],fam:[],al:{},
     tr:{baies:1,poisson:1,feuille:1},inv:{},cos:[],sk:[0],own:['ete'],th:'ete',
     hero:{vet:1,ranger:1,bota:1,masc:0,soin:0},team:['vet'],gear:'kit',vip:null,vipAt:now,
-    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0,jeux:0},jx:{d:'',n:0,memo:0,baies:0,quiz:0},tro:[],
+    st:{rescued:0,fed:0,harvest:0,collect:0,tips:0,treats:0,vip:0,missions:0,births:0,hugs:0,photos:0,gifts:0,visits:0,ventes:0,clean:0,jeux:0},jx:{d:'',n:0,memo:0,baies:0,quiz:0,simon:0},tro:[],pap:{},
     tu:1,ex:now,gd:{n:0,d:''},sea:{},bio:[],gf:[],vd:'',last:now};
   s.b.push(newB(1,'hq',5,5,1,now));for(let i=0;i<8;i++)s.b.push(newB(2+i,'chemin',8+i,6,1,now));
   return s;
@@ -67,7 +67,8 @@ function normalize(o){
   for(const k of['vet','ranger','bota'])s.hero[k]=int(o.hero?.[k],1,5,1);s.hero.masc=int(o.hero?.masc,0,5,0);s.hero.soin=int(o.hero?.soin,0,5,0);
   s.age=int(o.age,0,2,2);s.gu=int(o.gu,0,9,0);s.et=int(o.et,0,5,0);s.vu=int(o.vu,0,999,o.al&&typeof o.al==="object"?Object.keys(o.al).length:0);s.nat=int(o.nat,0,1e5,0);s.nb=int(o.nb,0,NAT_MAX,0);if(typeof o.code==='string'&&/^[A-Z2-9]{8}$/.test(o.code))s.code=o.code;
   if(typeof o.cle==='string'&&/^[A-HJ-NP-Z2-9]{16}$/.test(o.cle))s.cle=o.cle;s.rv=int(o.rv,0,1e9,0);s.hc=int(o.hc,0,1e12,0);
-  for(const k of['n','memo','baies','quiz'])s.jx[k]=int(o.jx?.[k],0,999,0);s.jx.d=String(o.jx?.d||'').slice(0,10);s.tro=arr(o.tro).filter(x=>typeof x==='string'&&/^[a-z0-9]{2,6}$/.test(x)).slice(0,60);
+  for(const k of['n','memo','baies','quiz','simon'])s.jx[k]=int(o.jx?.[k],0,999,0);s.jx.d=String(o.jx?.d||'').slice(0,10);s.tro=arr(o.tro).filter(x=>typeof x==='string'&&/^[a-z0-9]{2,6}$/.test(x)).slice(0,60);
+  for(const k of PAPK)if(o.pap?.[k]>0)s.pap[k]=int(o.pap[k],0,999,0);
   for(const k in LEG)if(Number.isFinite(o.leg?.[k]))s.leg[k]=int(o.leg[k],0,4,0);
   s.sv=TALK.map(t=>t[0]).filter(k=>arr(o.sv).includes(k));
   if(o.wk&&/^\d{4}-\d{2}-\d{2}$/.test(o.wk.w)){s.wk.w=o.wk.w;for(const k in s.st)if(Number.isFinite(o.wk.b?.[k]))s.wk.b[k]=num(o.wk.b[k],0,1e6,0);s.wk.d=[0,1,2,3].filter(i=>arr(o.wk.d).includes(i))}

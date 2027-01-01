@@ -7,7 +7,8 @@ Jeu familial en français, pour téléphone tenu à l'horizontale : on sauve des
 - un tutoriel guidé, puis un bouton « Que faire ? » et des flèches vertes sur ce qui peut être amélioré
 - missions en jeep, en bateau et en hélicoptère
 - cadeau du jour, fêtes de l'année, mode photo
-- salle de jeux (les paires, pluie de baies, qui suis-je ?) et 18 trophées
+- salle de jeux (les paires, pluie de baies, qui suis-je ?, la chorale) et 20 trophées
+- 19 accessoires pour habiller les animaux, 12 papillons à collectionner, photos avec cadres et autocollants
 - amis, visites et cadeaux entre téléphones par un simple lien, sans serveur ni compte
 - en option, codes d'amis et même partie sur plusieurs appareils avec le petit serveur de `serveur/`
 - s'installe sur l'écran d'accueil (Android et iPhone)

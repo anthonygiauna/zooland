@@ -1,7 +1,7 @@
 /* =====================================================================
    12. DÉMARRAGE
    ===================================================================== */
-function resetView(){vis=[];parts=[];pets.clear();sel=null;pl=null;buildOpen=false;ev=null;balloon=null;jeep=null;undoL=[];talkEnd=talkAt=tipAt=0;upSet.clear();upTold.clear();newsAt=0;$('talk').classList.add('hide');care=null;photo=null;tokens=[];stars=[];tick.t=0;$('photo').classList.add('hide')}
+function resetView(){vis=[];parts=[];pets.clear();sel=null;pl=null;buildOpen=false;ev=null;balloon=null;jeep=null;undoL=[];talkEnd=talkAt=tipAt=0;upSet.clear();upTold.clear();newsAt=0;$('talk').classList.add('hide');care=null;photo=null;tokens=[];stars=[];papi=null;papAt=0;tick.t=0;$('photo').classList.add('hide')}
 /* Sanctuaire vitrine affiché derrière l'écran d'accueil */
 function demo(){
   const s=newState('Démo','renard');s.b=[];let id=1;const add=(t,x,y,l=1)=>{s.b.push({id,t,x,y,l,up:null,st:0,last:Date.now(),fed:Date.now()+1e9});return id++};

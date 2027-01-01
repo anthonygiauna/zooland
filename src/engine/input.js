@@ -13,7 +13,7 @@ function tap(sx,sy){
   if(photo){placeSticker(sx,sy);return}
   if(visit){const a=petAt();if(a){const p=pets.get(a.id);p.joy=1.500;p.act='';p.w=1;sfx.cry(a.sp,a.ne?1.500:1);floatText(p.sx,p.sy-60,a.n)}return}
   if(pl){const s=B[pl.t].s,[x,y]=toCell(wx,wy);if(!pl.paint){pl.x=clamp(Math.round(x-s/2),0,N-s);pl.y=clamp(Math.round(y-s/2),0,N-s);checkPlace();refresh()}return}
-  if(tapStar(sx,sy)||tapToken(near))return;
+  if(tapPap(wx,wy)||tapStar(sx,sy)||tapToken(near))return;
   if(balloon&&near(balloon.x,balloon.y+20,55)){const{x,y}=balloon;balloon=null;if(ev?.k==='ballon')ev.end=0;const k=pick(['gold','food','hearts']),n=gain(k,k==='hearts'?6:k==='gold'?goldCap()*.12:foodCap()*.25);puff(x,y);floatText(x,y,'+'+n);fly(k==='gold'?'coin':k==='food'?'food':'heart',x,y,k==='gold'?'p-gold':k==='food'?'p-food':'p-heart',8);sfx.fanfare();refresh();return}
   for(const v of vis){const[x,y]=P(v.x,v.y);if((v.vip&&near(x,y-34,34))||(v.on&&near(x,y-46*v.s,16))){
     const n=gain('gold',v.vip?Math.max(80,goldCap()*.1):rnd(6,14)*HQ());S.st.tips++;if(v.vip){v.age=v.ttl-.4;if(ev?.k==='vip')ev.end=0;sfx.fanfare();toast(`Le visiteur VIP laisse un gros pourboire : +${fmt(n)} pièces !`,1)}else{v.on=0;v.tip=rnd(25,60);sfx.coin()}

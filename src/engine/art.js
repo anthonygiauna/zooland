@@ -79,6 +79,8 @@ function paintFlames(c,k){for(const[x,y,h,f]of[[-26,-34,34,'#ff5a2e'],[26,-34,34
 function paintAnimal(c,sp,blink,ra,cos,ne){
   const a=artOf(sp,ra,ne), E=(x,y,rx,ry,f,r=0)=>ell(c,x,y,rx,ry,f,r);
   const both=fn=>{fn();c.save();c.scale(-1,1);fn();c.restore()};
+  if(cos==='cape'){c.beginPath();c.moveTo(-15,-38);c.quadraticCurveTo(-44,-14,-36,2);c.quadraticCurveTo(-18,-4,0,2);c.quadraticCurveTo(18,-4,36,2);c.quadraticCurveTo(44,-14,15,-38);c.closePath();c.fillStyle='#d8323f';c.fill();both(()=>curve(c,[17,-32,30,-16,27,-3],'#a81f2c',2))}
+  if(cos==='ailes')both(()=>{E(30,-16,15,13,'#7a3fb0',.5);E(30,-16,11,9,'#ffb0d8',.5);E(35,-44,20,15,'#7a3fb0',-.6);E(34,-44,16,11,'#ff7fc0',-.6);E(40,-48,4.500,4.500,'#ffe05a');E(32,-15,3.500,3.500,'#ffe05a')});
   if(a.roue)paintRoue(c,a);if(a.wings)paintWings(c,a);if(a.flame)paintFlames(c,a.flame);
   if(a.quill){for(let i=0;i<30;i++){const t=i/30*6.283,x=Math.cos(t),y=Math.sin(t);poly(c,[[x*24-y*5,-40+y*32+x*5],[x*39,-41+y*46],[x*24+y*5,-40+y*32-x*5]],i%2?a.quill:'#5a4230')}E(0,-40,32,38,a.quill)}
   if(a.baby){c.save();c.scale(.84,.8)}
@@ -188,6 +190,14 @@ function paintCos(c,k){
   if(k==='oreilles'){for(const s of[-1,1]){E(s*11,-90,7,18,'#fff',s*.15);E(s*11,-89,3.600,13,'#ffb0c4',s*.15)}curve(c,[-20,-72,0,-82,20,-72],'#ff8fb0',4)}
   if(k==='lunettes'){for(const s of[-1,1]){E(s*11,-57,9.500,8,'#e0436a');E(s*11,-57,7.500,6.200,'#33303f');E(s*11-2,-59.500,3,1.600,'#ffffff80')}curve(c,[-3,-58,0,-60,3,-58],'#e0436a',2.500)}
   if(k==='sorcier'){poly(c,[[-17,-74],[17,-74],[9,-94],[16,-106],[-3,-98]],'#5b3a94','#5b3a94',4);E(0,-73,31,7,'#4a2d7c');c.fillStyle='#ff9a2e';c.fillRect(-16,-81,32,6);E(4,-90,2.500,2.500,'#ffe05a')}
+  if(k==='coeurs'){for(const s of[-1,1])for(const[r,f]of[[1,'#d9265c'],[.68,'#ff8fb4']]){c.save();c.translate(s*11,-57);c.scale(r,r);c.beginPath();c.moveTo(0,10);c.bezierCurveTo(-15,-1,-9,-12,0,-5);c.bezierCurveTo(9,-12,15,-1,0,10);c.fillStyle=f;c.fill();c.restore()}curve(c,[-3,-58,0,-60,3,-58],'#d9265c',2.500)}
+  if(k==='fleurs'){curve(c,[-23,-68,0,-84,23,-68],'#4c9f3e',5);const F=['#ff6f91','#ffd24a','#a779e8','#fff','#ff9a5a'];for(let i=0;i<5;i++){const x=-20+i*10,y=-70-(1-Math.abs(i-2)/2)*7;for(let j=0;j<5;j++)E(x+Math.cos(j*1.257)*4,y+Math.sin(j*1.257)*4,3.200,3.200,F[i]);E(x,y,2.400,2.400,i===1?'#ff9a2e':'#ffe05a')}}
+  if(k==='casque'){curve(c,[-27,-56,0,-106,27,-56],'#3a3f55',5);for(const s of[-1,1]){E(s*27,-54,6.500,10,'#3a3f55');E(s*28,-54,4,7,'#3fc4e0')}}
+  if(k==='pirate'){c.beginPath();c.moveTo(-32,-72);c.quadraticCurveTo(-22,-98,0,-98);c.quadraticCurveTo(22,-98,32,-72);c.quadraticCurveTo(0,-82,-32,-72);c.fillStyle='#2b2a36';c.fill();curve(c,[-32,-72,0,-82,32,-72],'#ffc93c',3);starShape(c,0,-88,6.500,'#fff')}
+  if(k==='cape'){E(0,-34,18,4.500,'#e8404c');starShape(c,0,-32,6,'#ffc93c')}
+  if(k==='magie'){E(0,-73,27,6,'#1f1d2b');c.fillStyle='#2d2a3d';rrect(c,-16,-104,32,32,4);c.fill();c.fillStyle='#8a5fd0';c.fillRect(-16,-83,32,7);E(0,-104,16,4,'#3d3952')}
+  if(k==='licorne'){for(const[x,f]of[[-10,'#ff8fc0'],[10,'#8fd0ff'],[0,'#ffe27a']])E(x,-72,8,6,f);poly(c,[[-6,-73],[6,-73],[0,-106]],'#ffd9f0','#e58fc4',1.500);for(const y of[-80,-88,-96])curve(c,[-4,y,0,y+2,4,y-2],'#e58fc4',1.800)}
+  if(k==='astro'){c.beginPath();c.ellipse(0,-58,38,37,0,0,7);c.fillStyle='#bfe8ff3a';c.fill();c.strokeStyle='#f4f6fa';c.lineWidth=5;c.stroke();curve(c,[-25,-72,-20,-84,-8,-88],'#ffffffc0',4);c.fillStyle='#c9d2de';rrect(c,-26,-27,52,8,4);c.fill();E(0,-23,4,3,'#ff7350')}
   if(k==='couronne'){poly(c,[[-17,-72],[-19,-92],[-9,-83],[0,-97],[9,-83],[19,-92],[17,-72]],'#ffc62e','#c98310',2);for(const[x,y]of[[-19,-92],[0,-97],[19,-92]])E(x,y,3,3,'#ff5f7e');E(0,-78,3.500,3.500,'#3fb6e0')}
 }
 const animalCache={};

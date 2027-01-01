@@ -358,3 +358,10 @@ html{touch-action:manipulation;overscroll-behavior:none}
 .quiz{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}.quiz img{width:100%}.quiz .ic{width:28px;height:28px}.ombre{filter:brightness(0) opacity(.75)}
 .tro{cursor:default!important;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.tro svg:first-child{width:58px;height:52px}.tro .bar{flex:0 0 18px;width:100%;min-width:0!important;margin-top:auto}.tro.own{background:#fff0bd}.tro .btn,.tro .stat{margin-top:auto}
 @media(max-height:480px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tile{font-size:13px}}
+/* Habillage, chorale et photos */
+.tenues{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.tenue{border:3px solid transparent;border-radius:16px;background:var(--cream2);padding:4px;font-weight:800;font-size:13px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.tenue img{width:74px;height:74px;object-fit:contain}.tenue.on{border-color:var(--coral);background:#fff6dc}
+.quatre{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chorale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.sm{border:4px solid #fff8e6;border-radius:24px;padding:10px;cursor:pointer;transition:transform .1s,filter .1s;filter:saturate(.75);min-width:0}.sm img{width:100%;max-height:150px;object-fit:contain;display:block}.s0{background:#ff9aa8;box-shadow:0 5px 0 #d9667a}.s1{background:#ffd76a;box-shadow:0 5px 0 #d6a52e}.s2{background:#9fdc86;box-shadow:0 5px 0 #66a84c}.s3{background:#8fcdf5;box-shadow:0 5px 0 #5596c4}.sm.on{transform:translateY(-6px) scale(1.05);filter:saturate(1.3) brightness(1.08);border-color:#fff}
+.stks{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1 1 auto;touch-action:pan-x;scrollbar-width:none}
+#photo .row{min-width:0}
+@media(max-height:480px){#mbody .center>img.shot:first-child{align-self:start;max-width:46vw}#mbody .center:has(>.shot) .choices{flex-direction:row}#mbody .center:has(>.shot) .choices .btn{padding:7px 11px;min-height:42px}}

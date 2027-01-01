@@ -143,5 +143,8 @@ const NAMES=['Noisette','Caramel','Filou','Praline','Biscuit','Câline','Pépin'
 const COS={
   fleur:{n:'Fleur',g:60,l:1},echarpe:{n:"Écharpe d'hiver",g:120,l:1},badge:{n:'Badge de héros',g:200,l:2},
   noeud:{n:'Nœud papillon',g:300,l:2},paille:{n:'Chapeau de paille',g:600,l:3},couronne:{n:'Couronne',g:2500,l:4},
+  coeurs:{n:'Lunettes cœur',g:180,l:1},fleurs:{n:'Couronne de fleurs',g:400,l:2},casque:{n:'Casque audio',g:500,l:2},pirate:{n:'Chapeau de pirate',g:800,l:3},
+  cape:{n:'Cape de héros',g:900,l:3},magie:{n:'Haut-de-forme',g:1200,l:3},licorne:{n:'Corne de licorne',g:1800,l:4},astro:{n:'Casque d’astronaute',g:3000,l:4},
+  ailes:{n:'Ailes de papillon',g:0,l:9,sea:'papillons'},
   bonnet:{n:'Bonnet de Noël',g:0,l:9,sea:'noel'},oreilles:{n:'Oreilles de Pâques',g:0,l:9,sea:'paques'},lunettes:{n:'Lunettes de soleil',g:0,l:9,sea:'plage'},sorcier:{n:'Chapeau de sorcier',g:0,l:9,sea:'halloween'}
 };
